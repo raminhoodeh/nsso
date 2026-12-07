@@ -10,6 +10,8 @@ import Input from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
 import WalletLogin from '@/components/auth/WalletLogin'
 import AuthPageShell from '@/components/auth/AuthPageShell'
+import EmailCodeForm from '@/components/auth/EmailCodeForm'
+import InAppBrowserNotice from '@/components/auth/InAppBrowserNotice'
 
 const providers = [
     { name: 'google', label: 'Google' },
@@ -29,6 +31,7 @@ function SignInForm() {
     const [password, setPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [usePassword, setUsePassword] = useState(false)
     const nextPath = authDestination(new URLSearchParams(searchParams.toString()), 'https://nsso.me')
 
     const handleEmailSignIn = async (e: React.FormEvent) => {
@@ -61,6 +64,8 @@ function SignInForm() {
     return (
         <AuthPageShell title="Welcome back" description="Continue your journey of self-discovery.">
 
+                <InAppBrowserNotice />
+
                 {/* SSO Buttons */}
                 <div className="space-y-3 mb-6">
                     {providers.map((provider) => (
@@ -88,8 +93,12 @@ function SignInForm() {
                     <div className="flex-1 h-px bg-black/15" />
                 </div>
 
-                {/* Email Form */}
-                <form onSubmit={handleEmailSignIn} className="space-y-4">
+                {/* Email: a one-time code by default, password as a fallback */}
+                {!usePassword && <EmailCodeForm nextPath={nextPath} />}
+                {!usePassword && authErrorMessage(searchParams.get('error')) && (
+                    <p role="alert" className="mt-4 text-rose-950 font-medium text-sm text-center">{authErrorMessage(searchParams.get('error'))}</p>
+                )}
+                {usePassword && <form onSubmit={handleEmailSignIn} className="space-y-4">
                     <Input
                         type="email"
                         label="Email address"
@@ -125,16 +134,19 @@ function SignInForm() {
                     >
                         {loading ? 'Signing in...' : 'Sign In'}
                     </GlassButton>
-                </form>
+                </form>}
 
-                {/* Forgot Password */}
-                <div className="text-center mt-4">
-                    <Link
+                {/* Switch method / forgot password */}
+                <div className="text-center mt-4 flex flex-col gap-2">
+                    <button type="button" onClick={() => { setUsePassword(!usePassword); setError('') }} className="text-slate-950/80 text-sm hover:text-slate-950 transition-colors">
+                        {usePassword ? 'Email me a code instead' : 'Use my password instead'}
+                    </button>
+                    {usePassword && <Link
                         href="/reset-password"
                         className="text-slate-950/80 text-sm hover:text-slate-950 transition-colors"
                     >
                         Forgot password?
-                    </Link>
+                    </Link>}
                 </div>
 
                 {/* Sign Up Link */}
