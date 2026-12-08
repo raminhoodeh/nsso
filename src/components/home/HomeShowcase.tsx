@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { CalendarDays, Instagram, Linkedin, Mail, MessageCircle, Music2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /* -------------------------------------------------------------------------- */
@@ -16,8 +17,30 @@ const LAYERS = [
 ] as const
 type LayerKey = typeof LAYERS[number]['key']
 
-// Ramin's real profile (nsso.me/ramin) is the homepage example.
-const RAMIN_PHOTO = 'https://ymckairbwictbfsfpqzt.supabase.co/storage/v1/object/public/avatars/43b7d922-a559-4432-9eaa-89241fac64d1/avatar/c44c6153-1202-402f-be59-316f2f24e82f.jpg'
+// Ramin's real profile (nsso.me/ramin) is the homepage example: his own photo,
+// links, roles, projects and shop, as they appear on his page.
+const STORAGE = 'https://ymckairbwictbfsfpqzt.supabase.co/storage/v1/object/public'
+const RAMIN_PHOTO = `${STORAGE}/avatars/43b7d922-a559-4432-9eaa-89241fac64d1/avatar/c44c6153-1202-402f-be59-316f2f24e82f.jpg`
+const RAMIN = {
+    projects: [
+        { name: 'Pay Rent via Credit Card', meta: 'Bayut · dubizzle', image: `${STORAGE}/portfolio-assets/43b7d922-a559-4432-9eaa-89241fac64d1/project/68e65309-9bf4-4365-8190-7672aa1fc69a.jpg` },
+        { name: 'Qadam', meta: 'AI hedge fund team', image: `${STORAGE}/portfolio-assets/43b7d922-a559-4432-9eaa-89241fac64d1/project/30936f92-3017-487e-b1ae-97906e01e0fe.jpg` },
+        { name: 'Dreamsea', meta: 'Dream journal app', image: `${STORAGE}/portfolio-assets/projects/1776445931778-i8q1j8.jpg` },
+    ],
+    links: ['Portfolio', 'Book', 'AI Product Course', 'TEDx Talk', 'Book a call'],
+    roles: [
+        { role: 'AI Product Manager', org: 'Bayut', when: '2026 to now' },
+        { role: 'Product Manager', org: 'Side.inc', when: '2025' },
+        { role: 'Product Manager', org: 'Perkbox Vivup', when: '2023 to 2024' },
+        { role: 'MSc Environmental Technology', org: 'Imperial College London', when: '2017' },
+    ],
+    shop: [
+        { name: 'The Proposition', price: '£11.99', image: `${STORAGE}/portfolio-assets/products/1767046831320-4bg79i.jpg` },
+        { name: 'AI Product Course', price: '£14', image: `${STORAGE}/portfolio-assets/products/1767049194808-e6m2yn.jpg` },
+        { name: 'LLM Context Database', price: '£27', image: `${STORAGE}/portfolio-assets/products/1776275561169-n72uqe.jpg` },
+        { name: 'The Meaning of Life', price: '£12', image: `${STORAGE}/portfolio-assets/products/1767047862617-347t9k.jpg` },
+    ],
+}
 
 function LayerIcon({ layer }: { layer: LayerKey }) {
     const paths: Record<LayerKey, ReactNode> = {
@@ -37,28 +60,35 @@ function PhoneScreen({ layer }: { layer: LayerKey }) {
                 <img className="nsso-phone-avatar object-cover" src={RAMIN_PHOTO} alt="" loading="lazy" decoding="async" />
                 <div className="min-w-0">
                     <p className="nsso-phone-name">Ramin Hoodeh</p>
-                    <p className="nsso-phone-sub">AI Product Manager · Author</p>
+                    <p className="nsso-phone-sub">AI Product Manager &amp; Instructor | Fiction Author</p>
                 </div>
+            </div>
+            <div className="nsso-phone-icons">
+                <MessageCircle size={12} /><Linkedin size={12} /><Instagram size={12} /><Music2 size={12} /><Mail size={12} /><CalendarDays size={12} />
             </div>
             <div className="nsso-phone-layer" data-for="home">
-                <div className="nsso-phone-card"><span className="nsso-phone-chip" /><span>Co-founder</span><span>No. 001</span></div>
-                <p className="nsso-phone-bio">AI product in payments, embedded finance and applied AI. Teaches AI product online.</p>
-            </div>
-            <div className="nsso-phone-layer" data-for="links">
-                <div className="nsso-phone-icons">{Array.from({ length: 6 }, (_, i) => <span key={i} />)}</div>
-                <div className="nsso-phone-row">Dreamsea <b>→</b></div>
-                <div className="nsso-phone-row">The Proposition <b>→</b></div>
-            </div>
-            <div className="nsso-phone-layer" data-for="resume">
+                <p className="nsso-phone-bio">AI Product Manager in payments, embedded finance and applied AI. Teaches AI product online, and built a dream interpretation app.</p>
+                <p className="nsso-phone-label">PROJECTS</p>
                 <div className="nsso-phone-swipe">
-                    <div><b>AI Product Manager</b><span>Bayut</span><span>2026 to now</span></div>
-                    <div><b>MSc Env. Technology</b><span>Imperial College</span><span>2016 to 2017</span></div>
+                    {RAMIN.projects.map(project => (
+                        <div key={project.name}><img className="nsso-phone-art" src={project.image} alt="" loading="lazy" decoding="async" /><b>{project.name}</b><span>{project.meta}</span></div>
+                    ))}
                 </div>
             </div>
+            <div className="nsso-phone-layer" data-for="links">
+                {RAMIN.links.map(link => <div key={link} className="nsso-phone-row">{link} <b>→</b></div>)}
+            </div>
+            <div className="nsso-phone-layer" data-for="resume">
+                <p className="nsso-phone-label">EXPERIENCE · 10 ROLES</p>
+                {RAMIN.roles.map(item => (
+                    <div key={item.role + item.org} className="nsso-phone-role"><b>{item.role}</b><span>{item.org} · {item.when}</span></div>
+                ))}
+            </div>
             <div className="nsso-phone-layer" data-for="shop">
-                <div className="nsso-phone-swipe">
-                    <div><span className="nsso-phone-art" /><b>The Proposition</b><span className="nsso-phone-price">£11.99</span></div>
-                    <div><span className="nsso-phone-art" /><b>AI Product course</b><span className="nsso-phone-price">£14</span></div>
+                <div className="nsso-phone-shop">
+                    {RAMIN.shop.map(item => (
+                        <div key={item.name}><img src={item.image} alt="" loading="lazy" decoding="async" /><b>{item.name}</b><span className="nsso-phone-price">{item.price}</span></div>
+                    ))}
                 </div>
             </div>
             <div className="nsso-phone-layer" data-for="concierge">

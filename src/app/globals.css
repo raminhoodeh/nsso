@@ -1962,3 +1962,80 @@ html[data-flourishes="on"] [data-reveal="true"] {
 @media (max-width: 380px) {
   .nsso-access-tile { min-height: 186px; padding: 18px 14px; }
 }
+
+/* Phone mock: Ramin's real profile, denser like the live page. */
+.nsso-phone-screen { padding-top: 54px; }
+.nsso-phone-sub { font-size: 9.5px; line-height: 1.35; }
+.nsso-phone-screen > .nsso-phone-icons {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  color: #D9B46A;
+}
+.nsso-phone-screen > .nsso-phone-icons > svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 999px;
+  background: #141310;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 40%);
+}
+.nsso-phone-screen .nsso-phone-layer { inset: 148px 14px 72px; gap: 8px; }
+.nsso-phone-label {
+  margin-top: 2px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #D9B46A;
+}
+.nsso-phone-screen .nsso-phone-bio { font-size: 10.5px; line-height: 1.5; }
+.nsso-phone-screen .nsso-phone-swipe > div { flex-basis: 70%; padding: 8px; border-radius: 14px; font-size: 9px; }
+.nsso-phone-screen .nsso-phone-swipe b { font-size: 14px; line-height: 1.1; }
+.nsso-phone-screen .nsso-phone-art { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: 4px; }
+.nsso-phone-screen .nsso-phone-row { padding: 9px 11px; font-size: 10.5px; }
+.nsso-phone-role {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid rgb(217 180 106 / 45%);
+  padding: 3px 0 3px 10px;
+  font-size: 9.5px;
+  color: #B9B1A1;
+}
+.nsso-phone-role b {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #F6F0E4;
+}
+.nsso-phone-shop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.nsso-phone-shop > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 12px;
+  padding: 6px;
+  font-size: 9px;
+  background: #141310;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%);
+}
+.nsso-phone-shop img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 3px;
+  background: linear-gradient(135deg, #514230, #2a2620);
+}
+.nsso-phone-shop b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: #F6F0E4;
+}
