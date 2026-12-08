@@ -884,3 +884,204 @@ body:has([data-app-dock]) main[data-profile-page="public"] {
   color: var(--nsso-private-gold, #D9B46A) !important;
   font-weight: 600;
 }
+
+/* ==========================================================================
+   nsso black and gold, site-wide (html[data-nsso-theme="gold"]).
+   The app is built on Tailwind's white and slate colours, so the theme swaps
+   that palette: white becomes deep charcoal and slate becomes warm ivory.
+   Dark text on light glass therefore turns into ivory text on black glass
+   without touching each component. Gold is the accent.
+   ========================================================================== */
+html[data-nsso-theme="gold"] {
+  color-scheme: dark;
+  background: #070708;
+  --nsso-gold: #D9B46A;
+  --nsso-gold-deep: #A9853F;
+  --nsso-gold-soft: rgb(217 180 106 / 28%);
+  --nsso-sky-glass-coating: linear-gradient(180deg, rgb(14 13 11 / 90%), rgb(8 8 7 / 86%));
+  --color-slate-50: #191814;
+  --color-slate-100: #1f1d19;
+  --color-slate-200: #2a2722;
+  --color-slate-300: #3b372f;
+  --color-slate-400: #6f6859;
+  --color-slate-500: #8f8778;
+  --color-slate-600: #a9a190;
+  --color-slate-700: #c3bba9;
+  --color-slate-800: #d9d1bf;
+  --color-slate-900: #ece5d6;
+  --color-slate-950: #f6f0e4;
+}
+html[data-nsso-theme="gold"] body {
+  background: #070708;
+  color: #f6f0e4;
+}
+html[data-nsso-theme="gold"] ::selection {
+  background: rgb(217 180 106 / 35%);
+  color: #fff;
+}
+html[data-nsso-theme="gold"] [class*="[color-scheme:light]"] {
+  color-scheme: dark !important;
+}
+/* Reading panels and menus (LIGHT_PANEL): black lacquer with a gold hairline. */
+html[data-nsso-theme="gold"] [class*="bg-[#e3e7ed]"] {
+  background: linear-gradient(155deg, #1c1b17, #0f0f0d 55%, #14120e) !important;
+  border-color: rgb(217 180 106 / 22%) !important;
+}
+html[data-nsso-theme="gold"] [class*="before:bg-[#e3e7ed]"]::before {
+  background: linear-gradient(155deg, #1c1b17, #0f0f0d 55%, #14120e) !important;
+}
+html[data-nsso-theme="gold"] [class*="bg-[#f0f2f6]"] {
+  background: #121110 !important;
+  border-color: rgb(217 180 106 / 16%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%) !important;
+}
+/* Glass controls: smoked glass, gold edge on hover. */
+html[data-nsso-theme="gold"] .nsso-glass-control:not(.nsso-supplied-glass) {
+  border-color: rgb(217 180 106 / 26%);
+  background-color: rgb(255 255 255 / 4%);
+  background-image: linear-gradient(155deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 1%) 48%, rgb(217 180 106 / 4%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 3px 10px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
+@media (hover: hover) {
+  html[data-nsso-theme="gold"] .nsso-glass-control:not(.nsso-supplied-glass):hover {
+    background-color: rgb(217 180 106 / 9%);
+    border-color: rgb(217 180 106 / 55%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 22px -8px rgb(217 180 106 / 45%);
+  }
+}
+/* Selected items (silver satin): warm gold glass, ivory text, gold edge. */
+html[data-nsso-theme="gold"] .nsso-silver-glass {
+  color: #f6f0e4 !important;
+}
+html[data-nsso-theme="gold"] .nsso-silver-glass::before {
+  background: linear-gradient(155deg, rgb(217 180 106 / 24%), rgb(217 180 106 / 9%) 55%, rgb(217 180 106 / 16%)) !important;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 55%), inset 0 1px 0 rgb(255 255 255 / 10%) !important;
+}
+html[data-nsso-theme="gold"] .nsso-help-trigger {
+  color: #a9a190;
+}
+html[data-nsso-theme="gold"] .nsso-help-trigger:hover {
+  color: var(--nsso-gold);
+}
+/* Supplied refracting glass: keep the optics, tint the coat dark. */
+html[data-nsso-theme="gold"] .nsso-supplied-glass {
+  color-scheme: dark;
+}
+html[data-nsso-theme="gold"] .nsso-supplied-glass > [data-supplied-glass-layer="coat"] {
+  background-color: rgb(12 12 11 / 55%) !important;
+}
+html[data-nsso-theme="gold"] .nsso-supplied-glass > [data-supplied-glass-layer="rim"] {
+  opacity: 0.55;
+  filter: sepia(0.6) saturate(1.4);
+}
+/* Form fields. */
+html[data-nsso-theme="gold"] :is(input, textarea, select)::placeholder {
+  color: #8f8778;
+}
+html[data-nsso-theme="gold"] :is(input, textarea, select) {
+  caret-color: var(--nsso-gold);
+}
+html[data-nsso-theme="gold"] :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--nsso-gold);
+}
+/* Logos supplied as white/silver artwork stay as they are; dark logo art flips. */
+html[data-nsso-theme="gold"] img[src*="nsso-logo-dark"] {
+  filter: invert(1) sepia(0.35) brightness(1.05);
+}
+html[data-nsso-theme="gold"] img.brightness-0 {
+  filter: brightness(0) invert(0.92) sepia(0.2);
+}
+
+/* White stays white for text; white surfaces, borders and fills turn charcoal.
+   (Scoped to elements that paint white, so text-white on dark stays light.) */
+html[data-nsso-theme="gold"] :is([class*="bg-white"], [class*="border-white"], [class*="ring-white"], [class*="from-white"], [class*="via-white"], [class*="to-white"], [class*="divide-white"]) {
+  --color-white: #1a1915;
+}
+html[data-nsso-theme="gold"] [class*="border-white"] {
+  border-color: rgb(217 180 106 / 20%);
+}
+/* Top bar: black glass with a gold hairline, on every page. */
+html[data-nsso-theme="gold"] .nsso-topbar-glass {
+  background: rgb(8 8 7 / 80%);
+  box-shadow: inset 0 -1px 0 rgb(217 180 106 / 22%);
+}
+html[data-nsso-theme="gold"] .nsso-topbar-glass::after {
+  background: linear-gradient(180deg, rgb(14 13 11 / 92%), rgb(8 8 7 / 88%)) !important;
+}
+/* Home hero: ivory headline with a gold "Future-Proof Yourself". */
+html[data-nsso-theme="gold"] [data-home-hero="true"] {
+  text-shadow: none;
+}
+html[data-nsso-theme="gold"] [data-home-hero="true"] h1 {
+  background: linear-gradient(180deg, #f6e7c1 0%, #d9b46a 55%, #a9853f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-nsso-theme="gold"] [data-home-hero="true"] [data-home-hero-word] {
+  color: rgb(246 240 228 / 55%);
+}
+/* Supplied glass everywhere: smoked black coat, warm rim. */
+html[data-nsso-theme="gold"] [data-supplied-glass-layer="coat"] {
+  background: linear-gradient(155deg, rgb(30 28 24 / 78%), rgb(10 10 9 / 82%)) !important;
+}
+html[data-nsso-theme="gold"] [data-supplied-glass-layer="rim"] {
+  opacity: 0.6;
+  filter: sepia(0.7) saturate(1.6) hue-rotate(-8deg);
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"]:hover [data-supplied-glass-layer="rim"] {
+  opacity: 1;
+}
+/* Crystal reading panels (home intro, profile cards): black lacquer, gold hairline. */
+html[data-nsso-theme="gold"] :is(.nsso-crystal-panel, .home-crystal-glass, .home-sky-glass)::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(10 10 9 / 96%)) !important;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%);
+}
+html[data-nsso-theme="gold"] :is(.nsso-crystal-panel, .home-crystal-glass) {
+  color-scheme: dark;
+}
+html[data-nsso-theme="gold"] .nsso-crystal-reading {
+  background: linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(12 12 10 / 96%));
+  color: #f6f0e4;
+}
+/* The main action on sign-in / sign-up is gold. */
+html[data-nsso-theme="gold"] [data-auth-card="true"] form button[type="submit"] [data-supplied-glass-layer="coat"] {
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f) !important;
+}
+html[data-nsso-theme="gold"] [data-auth-card="true"] form button[type="submit"],
+html[data-nsso-theme="gold"] [data-auth-card="true"] form button[type="submit"] * {
+  color: #15120b !important;
+}
+
+/* Text fields (recessed glass): dark well, ivory text, gold focus. */
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"],
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"] * {
+  color: #f6f0e4;
+  text-shadow: none !important;
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"] > span[aria-hidden]:first-child {
+  background: linear-gradient(180deg, rgb(6 6 5 / 88%), rgb(20 19 16 / 86%)) !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%), inset 0 0 0 1px rgb(217 180 106 / 18%) !important;
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"]:focus-within > span[aria-hidden]:first-child {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%), inset 0 0 0 1px rgb(217 180 106 / 65%) !important;
+}
+html[data-nsso-theme="gold"] [class*="text-black"] {
+  color: #f6f0e4;
+}
+/* White glass buttons (Preview profile, menu): smoked black instead of frosted white. */
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface] > span[aria-hidden]:first-child[style*="radial-gradient"] {
+  background: linear-gradient(155deg, rgb(34 32 27 / 92%), rgb(12 12 10 / 94%)) !important;
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"] [data-tahoe-button-content],
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"] [data-light-button-content] {
+  text-shadow: none !important;
+}

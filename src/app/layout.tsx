@@ -29,6 +29,7 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
+import { NSSO_SITE_THEME } from "@/lib/site-theme";
 import AuthenticatedLayoutWrapper from "@/components/layout/AuthenticatedLayoutWrapper";
 import GlobalTahoeSurfaceBoundary from "@/components/layout/GlobalTahoeSurfaceBoundary";
 
@@ -38,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-nsso-theme={NSSO_SITE_THEME} suppressHydrationWarning>
       <body className="antialiased min-h-screen" suppressHydrationWarning>
         {/* UI State Provider */}
         <UIProvider>
