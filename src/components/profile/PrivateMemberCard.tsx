@@ -23,7 +23,7 @@ export default function PrivateMemberCard({ fullName, membership }: PrivateMembe
                     <span className="nsso-private-chip block h-7 w-10 rounded-md" />
                 </div>
                 <div>
-                    <p className="text-2xl font-semibold leading-tight text-[#F5EFE3] lg:text-[28px]">{fullName}</p>
+                    <p className="nsso-private-card-name text-[28px] font-medium leading-tight text-[#F5EFE3] lg:text-[32px]">{fullName}</p>
                     <div className="mt-3 flex items-center justify-between gap-4 text-xs font-medium tracking-[0.14em] text-[#B9B1A1]">
                         <span className="nsso-private-gold-text uppercase">{membership.tierLabel}</span>
                         {membership.memberNumber !== null && <span>{formatMemberNumber(membership.memberNumber)}</span>}

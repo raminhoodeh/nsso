@@ -434,3 +434,68 @@ body {
 @media (forced-colors: active) {
   .nsso-private-gold-text { -webkit-text-fill-color: currentColor; background: none; }
 }
+
+/* nsso Private: display type, pills and details */
+[data-profile-theme="private"] .nsso-private-name,
+[data-profile-theme="private"] .nsso-profile-section-title,
+.nsso-private-card-name {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+[data-profile-theme="private"] .nsso-profile-section-title {
+  font-size: 2.5rem;
+}
+[data-profile-theme="private"] h2.text-sm {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+[data-profile-theme="private"] h1 + p.text-slate-950 {
+  color: var(--nsso-private-muted);
+}
+.nsso-private-verified {
+  fill: none;
+  stroke: var(--nsso-private-gold, #D9B46A);
+  stroke-width: 1.5;
+}
+.nsso-private-pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--nsso-private-ink, #F5EFE3);
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 35%);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.nsso-private-pill:hover {
+  background: rgb(217 180 106 / 14%);
+}
+.nsso-private-pill:focus-visible {
+  outline: 2px solid var(--nsso-private-gold, #D9B46A);
+  outline-offset: 2px;
+}
+[data-profile-theme="private"] .nsso-profile-arrow {
+  color: var(--nsso-private-gold);
+}
+.nsso-private-rule {
+  background: linear-gradient(90deg, transparent, var(--nsso-private-gold, #D9B46A), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-private-pill { transition: none; }
+}
+[data-profile-theme="private"] #profile-projects h3,
+[data-profile-theme="private"] #profile-products h3 {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+}
+[data-profile-theme="private"] #profile-projects .tracking-widest {
+  color: var(--nsso-private-gold);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
