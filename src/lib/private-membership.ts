@@ -39,7 +39,7 @@ export function getPrivateMembership(
     username: string,
     options: { look?: string | string[] | null; env?: Record<string, string | undefined> } = {},
 ): PrivateMembership | null {
-    const env = options.env ?? process.env
+    const env = options.env ?? (typeof process === 'undefined' ? {} : process.env)
     const members = parsePrivateMembers(env.NSSO_PRIVATE_MEMBERS)
     const key = username.trim().toLowerCase()
 

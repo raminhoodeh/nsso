@@ -61,7 +61,7 @@ test.beforeAll(async () => {
     const compiler = await compile(readFileSync(root + 'src/app/globals.css', 'utf8'), { base: root + 'src/app', onDependency() {} })
     css = compiler.build(candidates) + '\nbody{margin:0;font-family:Arial;color:#020617}*{box-sizing:border-box}article,section{min-width:0}'
     const result = await build({absWorkingDir:root,bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"test"','process.env.NEXT_PUBLIC_META_PIXEL_ID':'"1234567890"'},plugins:[{name:'read-only-disclosure-data',setup(builder){
-        builder.onResolve({filter:/^(?:next\/(?:navigation|headers|link)|@\/lib\/public-profile|@\/components\/(?:providers\/(?:UserProvider|ProfileProvider)|layout\/Header|profile\/ProfileSaveStatus|logic\/QRScanHandler|ui\/(?:Toast|CreateProfileButton|AddToMyNssoButton|ProfileQRCodeToggle)))$/},args=>({path:args.path,namespace:'fixture'}))
+        builder.onResolve({filter:/^(?:next\/(?:navigation|headers|link)|@\/lib\/public-profile|@\/components\/(?:providers\/(?:UserProvider|ProfileProvider)|layout\/Header|profile\/(?:ProfileSaveStatus|privateProfileFont)|logic\/QRScanHandler|ui\/(?:Toast|CreateProfileButton|AddToMyNssoButton|ProfileQRCodeToggle)))$/},args=>({path:args.path,namespace:'fixture'}))
         builder.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'tsx',resolveDir:root,contents:
             path==='next/navigation'?'export const useRouter=()=>({push:path=>window.fixtureNavigation.push(path),prefetch(){}});export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);export const notFound=()=>{throw Error("Synthetic profile missing")};'
             :path==='next/headers'?'export const cookies=async()=>({get:()=>({value:new URLSearchParams(location.search).get("consent")||undefined})});'
@@ -70,6 +70,7 @@ test.beforeAll(async () => {
             :path.endsWith('UserProvider')?'export const useUser=()=>window.fixtureAccount;'
             :path.endsWith('ProfileProvider')?'export const useProfile=()=>window.fixtureProfile;'
             :path.endsWith('layout/Header')?'export default()=> <header data-fixture-profile-header style={{position:"fixed",top:0,left:0,right:0,height:88,zIndex:5000,background:"#c8d4e0"}}>Profile header</header>;'
+            :path.endsWith('privateProfileFont')?'export const privateProfileSerif={variable:""};'
             :path.endsWith('Toast')?'export const useToast=()=>({showToast(){}});'
             :'export default()=>null;'}))
     }}],stdin:{resolveDir:root,loader:'tsx',contents:fixture}})
