@@ -1085,3 +1085,112 @@ html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"] [data-tahoe-but
 html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"] [data-light-button-content] {
   text-shadow: none !important;
 }
+
+/* Home: "Mint your card". */
+.nsso-mint-stage {
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+.nsso-mint-card {
+  transform: rotateX(var(--mint-rx, 0deg)) rotateY(var(--mint-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 700ms ease;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 45%), 0 40px 90px -30px rgb(0 0 0 / 95%), 0 0 60px -20px rgb(217 180 106 / 22%);
+}
+.nsso-mint-stage[data-tilting] .nsso-mint-card {
+  transition: transform 90ms linear, box-shadow 300ms ease;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 65%), 0 50px 100px -30px rgb(0 0 0 / 95%), 0 0 70px -14px rgb(217 180 106 / 35%);
+}
+.nsso-mint-card:hover {
+  transform: rotateX(var(--mint-rx, 0deg)) rotateY(var(--mint-ry, 0deg));
+}
+.nsso-mint-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mint-mx, 30%) var(--mint-my, 10%), rgb(255 236 190 / 18%), transparent 45%);
+  mix-blend-mode: screen;
+  transition: background-position 200ms ease;
+}
+.nsso-mint-name[data-mint-name="typed"] {
+  color: #F6F0E4;
+  animation: nsso-mint-engrave 500ms ease both;
+}
+.nsso-mint-name[data-mint-name="placeholder"] {
+  color: rgb(246 240 228 / 32%);
+}
+.nsso-mint-state[data-state="available"] {
+  color: #D9B46A;
+}
+.nsso-mint-state[data-state="taken"] {
+  color: #d98a6a;
+}
+.nsso-mint-title {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.nsso-mint-input {
+  min-height: 56px;
+  border-radius: 16px;
+  padding: 0 18px;
+  font-size: 18px;
+  color: #F6F0E4;
+  caret-color: #D9B46A;
+  background: linear-gradient(180deg, rgb(6 6 5 / 90%), rgb(20 19 16 / 88%));
+  border: 1px solid rgb(217 180 106 / 25%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%);
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.nsso-mint-input::placeholder {
+  color: rgb(246 240 228 / 35%);
+}
+.nsso-mint-input:focus-visible {
+  border-color: rgb(217 180 106 / 75%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%), 0 0 0 4px rgb(217 180 106 / 14%);
+}
+.nsso-mint-status {
+  color: #B9B1A1;
+}
+.nsso-mint-status[data-state="available"] {
+  color: #D9B46A;
+}
+.nsso-mint-status[data-state="taken"],
+.nsso-mint-status[data-state="invalid"] {
+  color: #e3a184;
+}
+.nsso-mint-cta {
+  min-height: 52px;
+  padding: 0 34px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #15120b;
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 14px 30px -12px rgb(217 180 106 / 60%);
+  transition: transform 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+.nsso-mint-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 18px 36px -12px rgb(217 180 106 / 75%);
+}
+.nsso-mint-cta:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.nsso-mint-cta:focus-visible {
+  outline: 2px solid #D9B46A;
+  outline-offset: 3px;
+}
+@keyframes nsso-mint-engrave {
+  from { opacity: 0.4; filter: blur(2px); }
+  to { opacity: 1; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-mint-card, .nsso-mint-stage[data-tilting] .nsso-mint-card { transition: none; transform: none; }
+  .nsso-mint-name[data-mint-name="typed"] { animation: none; }
+}

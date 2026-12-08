@@ -7,6 +7,7 @@ import LightGlassPanel from '@/components/ui/LightGlassPanel'
 import HomeVisionPlayer from '@/components/home/HomeVisionPlayer'
 import HomeProfileClaim from '@/components/home/HomeProfileClaim'
 import HomeProfileDemo from '@/components/home/HomeProfileDemo'
+import HomeMintCard from '@/components/home/HomeMintCard'
 import Link from 'next/link'
 import { useUser } from '@/components/providers/UserProvider'
 import { createClient } from '@/lib/supabase/client'
@@ -154,6 +155,8 @@ export default function HomePage() {
           <p data-home-hero-word="discover" className="text-[clamp(1.5rem,6.75vw,3rem)] leading-tight text-slate-200/75 lg:order-1 lg:text-3xl">Discover</p>
         </div>
       </section>
+
+      <HomeMintCard />
 
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 lg:max-w-[1600px] lg:pb-16" aria-label="Meet nsso">
         <LightGlassPanel chromiumAppearance="light" materialFinish="satin" data-home-intro="true" className="home-crystal-glass p-6 sm:p-8 lg:p-10 xl:p-12">
