@@ -4,7 +4,7 @@ import { NativeGlassLens } from '@/components/ui/tahoe-glass/NativeGlassLens'
 
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Send, Maximize2, Minimize2, ChevronDown, ChevronUp, Check, XCircle, RotateCcw } from 'lucide-react';
+import { Send, Paperclip, Maximize2, Minimize2, ChevronDown, ChevronUp, Check, XCircle, RotateCcw } from 'lucide-react';
 import { splitActionPayload, parseActionList, type DeityAction } from '@/lib/deity/actionParser';
 import { mutationMessage, type MutationResult } from '@/lib/profile-mutations';
 import { safeWebUrl } from '@/lib/urls';
@@ -522,7 +522,7 @@ Check out some of the areas I can help you with below.`;
             showToast('Change undone and saved', 'success');
         } else showToast(mutationMessage(result),'error');
     };
-    const handleSendMessage = useCallback(async (text: string) => {
+    const handleSendMessage = useCallback(async (text: string, document?: {name:string;text:string}) => {
         if (!text.trim()) return;
         activeRequest.current?.abort();
         const controller = new AbortController();
@@ -545,7 +545,7 @@ Check out some of the areas I can help you with below.`;
             }
             const headers: Record<string,string> = {'Content-Type':'application/json'};
             if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
-            const response = await fetch('/api/deity/chat',{method:'POST',headers,body:JSON.stringify({message:text,category:activeCategory,history,...(userId ? {expectedAccountId:userId} : {})}),signal:controller.signal});
+            const response = await fetch('/api/deity/chat',{method:'POST',headers,body:JSON.stringify({message:text,category:activeCategory,history,...(userId ? {expectedAccountId:userId} : {}),...(document ? {document} : {})}),signal:controller.signal});
             if (!alive.current || controller.signal.aborted) return;
             if (!response.ok) {
                 const failure = await response.json().catch(() => ({}));
@@ -592,6 +592,27 @@ Check out some of the areas I can help you with below.`;
             if (alive.current && !controller.signal.aborted) setMessages(previous => [...previous,{id:crypto.randomUUID(),role:'model',content:'Deity could not finish that response. Please try again.',timestamp:Date.now(),responseError:true}]);
         } finally { if (alive.current && activeRequest.current === controller) setIsLoading(false); }
     },[revision,messages,supabase,userId,activeCategory,getRevision]);
+
+    // A CV or LinkedIn "Save to PDF" export becomes text on the server (the
+    // file is not stored); Deity then builds the profile from it live.
+    const cvInputRef = useRef<HTMLInputElement>(null);
+    const [readingCv, setReadingCv] = useState(false);
+    const importCv = useCallback(async (file: File) => {
+        if (!userId || isLoading || readingCv) return;
+        if (file.size > 5 * 1024 * 1024) { showToast('That file is over 5 MB. Try a smaller PDF.', 'error'); return; }
+        setReadingCv(true);
+        try {
+            const form = new FormData();
+            form.append('file', file);
+            const response = await fetch('/api/deity/document',{method:'POST',headers:{'X-Nsso-Account':userId},body:form});
+            const data = await response.json().catch(() => ({}));
+            if (!alive.current) return;
+            if (!response.ok || typeof data.text !== 'string') { showToast(data.error || 'That file could not be read. Please try again.', 'error'); return; }
+            setReadingCv(false);
+            await handleSendMessage(`Build my profile from my CV (${file.name.slice(0, 80)})`, {name:String(data.name || file.name).slice(0, 200),text:data.text});
+        } catch { if (alive.current) showToast('That file could not be uploaded. Please try again.', 'error'); }
+        finally { if (alive.current) setReadingCv(false); }
+    },[userId,isLoading,readingCv,handleSendMessage,showToast]);
 
     const handleCategoryClick = useCallback((category: string) => {
         setActiveCategory(category); // Set context for future messages
@@ -871,6 +892,16 @@ Check out some of the areas I can help you with below.`;
                         onSubmit={(e) => { e.preventDefault(); if (!isLoading) void handleSendMessage(inputValue); }}
                         className="group relative"
                     >
+                        {userId && <>
+                            <input ref={cvInputRef} type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" className="sr-only" tabIndex={-1} aria-hidden="true"
+                                onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void importCv(file); }} />
+                            <NativeGlassLens as="button" type="button" disabled={isLoading || readingCv} onClick={() => cvInputRef.current?.click()}
+                                aria-label="Import your CV or LinkedIn PDF" title="Import your CV or LinkedIn PDF"
+                                className={`${LIGHT_PANEL.control} ${LIGHT_PANEL.focus} absolute bottom-1.5 left-1.5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full`}>
+                                <Paperclip size={18} />
+                            </NativeGlassLens>
+                        </>}
+                        {readingCv && <p role="status" className="mb-2 text-sm text-slate-800">Reading your CV…</p>}
                         <label htmlFor="deity-message-input" className="sr-only">Message Deity</label>
                         <textarea
                             ref={composerRef}
@@ -888,7 +919,7 @@ Check out some of the areas I can help you with below.`;
                             }}
                             placeholder="Message Deity…"
                             autoComplete="off"
-                            className="block max-h-40 min-h-14 w-full resize-none overflow-y-auto rounded-2xl border border-slate-400/70 bg-[#fbfcfe] px-3 py-3 pr-14 text-base leading-6 text-slate-950 outline-none placeholder:text-slate-600 focus:border-slate-700 focus:ring-2 focus:ring-slate-700/25"
+                            className={`block max-h-40 min-h-14 w-full resize-none overflow-y-auto rounded-2xl border border-slate-400/70 bg-[#fbfcfe] px-3 py-3 pr-14 text-base leading-6 ${userId ? 'pl-14' : ''} text-slate-950 outline-none placeholder:text-slate-600 focus:border-slate-700 focus:ring-2 focus:ring-slate-700/25`}
                         />
                         <NativeGlassLens as="button"
                             type="submit"

@@ -113,7 +113,7 @@ const scopeInventory = [
     ['GET', '/api/admin/users', null], ['POST', '/api/admin/users', 'mutation'],
     ['POST', '/api/cancel-subscription', null], ['GET', '/api/check-username', 'lookup'],
     ['POST', '/api/claim-free-domain', 'mutation'], ['POST', '/api/cron/process-feed', 'mutation'],
-    ['POST', '/api/deity/chat', 'chat'], ['POST', '/api/deity/places', 'chat'], ['POST', '/api/deity/validate-link', null],
+    ['POST', '/api/deity/chat', 'chat'], ['POST', '/api/deity/document', 'upload'], ['POST', '/api/deity/places', 'chat'], ['POST', '/api/deity/validate-link', null],
     ['POST', '/api/earnings/paypal', 'mutation'], ['GET', '/api/earnings/stats', null], ['GET', '/api/health', 'health'],
     ['GET', '/api/me', null], ['POST', '/api/me/settings', 'mutation'], ['POST', '/api/my-nsso/connect', 'mutation'],
     ['PATCH', '/api/my-nsso/connections/[id]', 'mutation'], ['DELETE', '/api/my-nsso/connections/[id]', 'mutation'],
@@ -137,7 +137,7 @@ test('every existing API method preserves its former scope and four retired POST
         assert.equal(globalThis.__runtimeRouteCalls.length, expected ? 1 : 0, `${method} ${path}`)
         if (expected) { scoped++; assert.equal(globalThis.__runtimeRouteCalls[0].args.p_scope, expected) }
     }
-    assert.equal(scoped, 28); assert.equal(scopeInventory.length, 39)
+    assert.equal(scoped, 29); assert.equal(scopeInventory.length, 40)
     assert.deepEqual(scopeInventory.filter(([method, , scope]) => method === 'POST' && !scope).map(([, path]) => path).sort(), [
         '/api/cancel-subscription', '/api/deity/validate-link', '/api/polar-checkout', '/api/webhooks/polar',
     ])
