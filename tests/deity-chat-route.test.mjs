@@ -92,6 +92,9 @@ beforeEach(() => {
       return Response.json([row]);
     }
     if (path.endsWith('/search_nsso_preview_knowledge') && mode === 'retrieval_error') return Response.json({code:'57014'}, {status:500});
+    if (path.endsWith('/search_nsso_preview_knowledge') && mode === 'fallback_error') return body.p_files ? Response.json([]) : Response.json({code:'57014'}, {status:500});
+    if (path.endsWith('/search_nsso_preview_knowledge') && mode === 'empty_scoped' && body.p_files) return Response.json([]);
+    if (path.endsWith('/search_nsso_preview_knowledge') && mode === 'accelerator') return Response.json([{content:'Acme Accelerator: https://acme.example.test/ Mentorship for early stage SaaS founders.',metadata:{source:'ACCELERATORS.csv'},similarity:0.48}]);
     if (path.endsWith('/search_nsso_preview_knowledge')) return Response.json([{ id: 'k1', content: 'Design books: Refactoring UI.', metadata: { source: 'BOOKS.csv', url: 'https://fixtures.example.test/books' }, similarity: 0.4 }]);
     if (path.endsWith('/intelligent_search_openai_v1') && mode === 'retrieval_error') return Response.json({code:'57014'}, {status:500});
     if (path.endsWith('/intelligent_search_openai_v1') && mode === 'fallback_error') return body.filter_files ? Response.json([]) : Response.json({code:'57014'}, {status:500});
@@ -467,27 +470,6 @@ test('recovery never retries billing, authentication, retirement, ambiguous netw
   assert.equal(attempts, 1);
 });
 
-test('optional profile embedding billing failure stops generation and holds before settlement', async () => {
-  mode = 'profile_embedding_billing';
-  const response = await POST(ownerRequest({ message: 'Recommend creative career courses', category: 'Career' }));
-  assert.equal(response.status, 503); assert.ok(!JSON.stringify(await response.json()).includes(privateText));
-  assert.equal(calls.filter(c => c.path.endsWith('/v1/embeddings')).length, 2);
-  assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 0);
-  const hold = calls.findIndex(c => c.path.endsWith('/hold_nsso_ai_budget'));
-  const finish = calls.findIndex(c => c.path.endsWith('/finish_nsso_chat_budget'));
-  assert(hold >= 0 && finish > hold);
-  assert.equal(calls[finish].body.p_confirmed, false);
-});
-
-test('ordinary optional profile embedding rate limit can continue without an account hold', async () => {
-  mode = 'profile_embedding_rate_limit';
-  const response = await POST(ownerRequest({ message: 'Recommend creative career courses', category: 'Career' }));
-  assert.equal(response.status, 200); await response.text();
-  assert.equal(calls.filter(c => c.path.endsWith('/v1/embeddings')).length, 2);
-  assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 1);
-  assert.equal(calls.filter(c => c.path.endsWith('/hold_nsso_ai_budget')).length, 0);
-});
-
 test('partial-stream billing failure records one hold and retains maximum without a retry or action suffix', async () => {
   mode = 'stream_billing';
   const response = await POST(request()); const body = await response.text();
@@ -590,33 +572,30 @@ test('cancellation during the pre-stream retry pause never reserves or starts a 
   assert.equal(calls.filter(call => call.path.endsWith('/finish_nsso_chat_budget')).length, 1);
 });
 
-test('an optional profile embedding account failure holds the provider and cannot continue paid generation', async t => {
-  mode = 'profile_embedding_auth';
-  const logs = [];
-  t.mock.method(console, 'error', (...values) => logs.push(values));
-  const response = await POST(ownerRequest({ message: 'Show me useful AI tools.', expectedAccountId: fixtureOwnerId }));
-  const body = await response.text();
-  assert(response.status >= 400);
-  assert.equal(calls.filter(call => call.path.endsWith('/v1/embeddings')).length, 2);
-  assert.equal(calls.filter(call => call.path.endsWith('/v1/responses')).length, 0);
-  assert(calls.some(call => call.path.endsWith('/hold_nsso_ai_budget')));
-  assert(!JSON.stringify({ body, logs }).includes(privateText));
+test('knowledge requests use the keyword search and never call the embeddings API', async () => {
+  for (const message of ['Recommend creative career courses', 'Show me useful AI tools.', 'Did you use my website as inspiration']) {
+    calls = [];
+    const response = await POST(ownerRequest({ message, category: 'Career' }));
+    assert.equal(response.status, 200, message); await response.text();
+    assert.equal(calls.filter(c => c.path.endsWith('/v1/embeddings') || c.path.endsWith('/intelligent_search_openai_v1')).length, 0, message);
+    assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 1, message);
+  }
 });
 
 test('accelerators for nsso uses its exact curated source even with a selected unrelated chip', async () => {
  mode='accelerator';const response=await POST(request({message:'what accelerators do you recommend for nsso',category:'AI Tools'}));assert.equal(response.status,200);await response.text();
- const searches=calls.filter(c=>c.path.endsWith('/intelligent_search_openai_v1'));assert.equal(searches.length,1);assert.deepEqual(searches[0].body.filter_files,['ACCELERATORS.csv']);assert.equal(searches[0].body.match_threshold,0.3);
+ const searches=calls.filter(c=>c.path.endsWith('/search_nsso_preview_knowledge'));assert.equal(searches.length,1);assert.deepEqual(searches[0].body.p_files,['ACCELERATORS.csv']);
  assert.match(calls.find(c=>c.path.endsWith('/v1/responses')).body.instructions,/Acme Accelerator/);
 });
 test('valid scoped matches are never replaced by global matches because their weighted score is low', async () => {
- mode='accelerator';const response=await POST(request({message:'Recommend AI tools'}));await response.text();assert.equal(calls.filter(c=>c.path.endsWith('/intelligent_search_openai_v1')).length,1);
+ mode='accelerator';const response=await POST(request({message:'Recommend AI tools'}));await response.text();assert.equal(calls.filter(c=>c.path.endsWith('/search_nsso_preview_knowledge')).length,1);
 });
-test('a database retrieval failure is reported instead of generating generic ungrounded advice', async () => {
- mode='retrieval_error';const response=await POST(request({message:'Recommend accelerators for nsso'}));assert.equal(response.status,503);const body=await response.json();assert.equal(body.code,'chat_knowledge_unavailable');assert.equal(calls.filter(c=>c.path.endsWith('/v1/responses')).length,0);
+test('a knowledge search failure does not stop Deity answering', async () => {
+ mode='retrieval_error';const response=await POST(request({message:'Recommend accelerators for nsso'}));assert.equal(response.status,200);await response.text();assert.equal(calls.filter(c=>c.path.endsWith('/v1/responses')).length,1);
 });
 
 test('product identity and resource requests together still search the accelerator corpus',async()=>{
- mode='accelerator';const response=await POST(request({message:'What is nsso and which accelerators would fit it?'}));await response.text();assert.deepEqual(calls.find(c=>c.path.endsWith('/intelligent_search_openai_v1')).body.filter_files,['ACCELERATORS.csv']);
+ mode='accelerator';const response=await POST(request({message:'What is nsso and which accelerators would fit it?'}));await response.text();assert.deepEqual(calls.find(c=>c.path.endsWith('/search_nsso_preview_knowledge')).body.p_files,['ACCELERATORS.csv']);
 });
 
 for (const [message, category] of [
@@ -637,18 +616,18 @@ test('resource routing supports multiple explicit databases and avoids substring
   assert.equal(detectResourceFiles('My grantwriting biography'), null);
 });
 
-test('an empty category search can use global context but a global failure cannot generate advice', async () => {
+test('an empty category search can use global context and a global failure still answers', async () => {
   mode = 'empty_scoped';
   let response = await POST(request({message: 'Recommend courses'}));
   assert.equal(response.status, 200);
   await response.text();
-  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 2);
+  assert.equal(calls.filter(c => c.path.endsWith('/search_nsso_preview_knowledge')).length, 2);
   mode = 'fallback_error';
   calls = [];
   response = await POST(request({message: 'Recommend courses'}));
-  assert.equal(response.status, 503);
-  assert.equal((await response.json()).code, 'chat_knowledge_unavailable');
-  assert(!calls.some(c => c.path.endsWith('/v1/responses')));
+  assert.equal(response.status, 200);
+  await response.text();
+  assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 1);
 });
 
 test('empty explicit accelerator results never substitute unrelated global resources', async () => {
@@ -656,7 +635,7 @@ test('empty explicit accelerator results never substitute unrelated global resou
   const response = await POST(request({message: 'Recommend accelerators for nsso'}));
   assert.equal(response.status, 200);
   await response.text();
-  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 1);
+  assert.equal(calls.filter(c => c.path.endsWith('/search_nsso_preview_knowledge')).length, 1);
 });
 
 test('own-profile questions answer from the profile without a knowledge search', async () => {
