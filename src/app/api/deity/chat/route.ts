@@ -18,6 +18,7 @@ import { isTransientAuthError } from '@/lib/auth-errors';
 import { createPrivilegedFetch } from '@/lib/server/privileged-fetch';
 import { withRuntimeGuard } from '@/lib/server/runtime-route';
 import { isUuid } from '@/lib/profile-mutations';
+import { DOCUMENT_IMPORT_PROMPT, DOCUMENT_OUTPUT_TOKENS, documentImportBlock } from '@/lib/deity/document-import';
 
 export const maxDuration = 90;
 const allowedToolNames = new Set(DEITY_TOOLS.map(tool => tool.name));
@@ -88,7 +89,7 @@ async function handlePOST(req: Request) {
     const providerSignal = (timeout: number) => AbortSignal.any([upstream.signal, AbortSignal.timeout(timeout)]);
     try {
         upstream.signal.throwIfAborted();
-        const { message, category, history, disableTools, expectedAccountId } = await readChatRequest(req);
+        const { message, category, history, disableTools, expectedAccountId, document } = await readChatRequest(req);
         upstream.signal.throwIfAborted();
         phase = 'allowance';
         budget = await openChatBudget(req, 'chat');
@@ -387,15 +388,17 @@ async function handlePOST(req: Request) {
         // 4. Initialize Model with System Instruction AND Tools
         // Disable tools entirely for Guest Users to prevent any hallucinated profile updates, and save tokens!
         const chatContents: Array<{ role: 'user' | 'assistant'; content: string }> = (history || []).map(msg => ({ role: msg.role === 'model' ? 'assistant' : 'user', content: msg.content }));
-        chatContents.push({ role: 'user', content: message });
-        const generationOptions = { system: systemPrompt, messages: chatContents, maxOutputTokens: CHAT_OUTPUT_TOKENS,
+        const importing = !!document && !!userId && !disableTools;
+        chatContents.push({ role: 'user', content: importing ? `${message}\n\n${documentImportBlock(document!)}` : message });
+        const outputTokens = importing ? DOCUMENT_OUTPUT_TOKENS : CHAT_OUTPUT_TOKENS;
+        const generationOptions = { system: importing ? `${systemPrompt}\n\n${DOCUMENT_IMPORT_PROMPT}` : systemPrompt, messages: chatContents, maxOutputTokens: outputTokens,
             ...(!disableTools && userId ? { tools: DEITY_TOOLS } : {}) };
 
         // 6. Generate Response Stream
         phase = 'count_tokens';
         const tokenCount = { totalTokens: responseInputBound(generationOptions) };
         phase = 'completion_allowance';
-        await budget.prepare(tokenCount.totalTokens, CHAT_OUTPUT_TOKENS);
+        await budget.prepare(tokenCount.totalTokens, outputTokens);
         phase = 'generation';
         const result = await startChatWithRecovery({
             generate: () => {
@@ -411,7 +414,7 @@ async function handlePOST(req: Request) {
                 budget = await openChatBudget(req, 'chat');
                 requestId = budget.requestId;
                 phase = 'completion_allowance';
-                await budget.prepare(tokenCount.totalTokens, CHAT_OUTPUT_TOKENS);
+                await budget.prepare(tokenCount.totalTokens, outputTokens);
                 phase = 'generation';
             },
         });

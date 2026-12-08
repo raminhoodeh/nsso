@@ -7,7 +7,7 @@ import { reportLimiterResultFailure } from '@/lib/server/privileged-fetch'
 const mutations = new Set(['POST','PUT','PATCH','DELETE'])
 export function runtimeScope(path: string, method: string): string | null {
     if (!path.startsWith('/api/')) return null
-    if (path === '/api/profile/media' && method === 'POST') return 'upload'
+    if ((path === '/api/profile/media' || path === '/api/deity/document') && method === 'POST') return 'upload'
     if (path === '/api/places/photo') return 'photo'
     if (path.startsWith('/api/razinflix/hero/') || path.startsWith('/api/razinflix/trailer/')) return 'film_media'
     if (path.startsWith('/api/razinflix/') && mutations.has(method)) return 'film_write'
