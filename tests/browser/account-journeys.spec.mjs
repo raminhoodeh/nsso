@@ -60,7 +60,7 @@ test.beforeAll(async () => {
     bundle = result.outputFiles[0].text
 })
 
-async function fixture(page, path, initialMode = 'ok') {
+async function fixture(page, path, initialMode = 'ok', { usePassword = true } = {}) {
     const requests = []
     const isSecurity = new URL(path, 'https://nsso.test').pathname === '/dashboard/security'
     await page.route('**/*', route => {
@@ -83,6 +83,11 @@ async function fixture(page, path, initialMode = 'ok') {
     }
     await page.evaluate(mode => { window.fixtureInitialMode = mode }, initialMode)
     await page.addScriptTag({ content: bundle })
+    // Sign-in and sign-up open on the emailed one-time code; these journeys cover the password fallback.
+    const authPath = new URL(path, 'https://nsso.test').pathname
+    if (usePassword && (authPath === '/sign-in' || authPath === '/sign-up')) {
+        await page.getByRole('button', { name: authPath === '/sign-in' ? 'Use my password instead' : 'Create a password instead', exact: true }).click()
+    }
     return requests
 }
 async function credentials(page, signup = false) {
@@ -97,6 +102,15 @@ test('password sign-in honors the protected destination and exposes accessible a
     await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('autocomplete', 'current-password')
     await page.getByRole('button', { name: 'Sign In', exact: true }).click()
     await expect.poll(() => page.evaluate(() => window.fixtureNavigation)).toEqual(['/dashboard/security?next=%2Fadmin'])
+})
+
+for (const path of ['/sign-in', '/sign-up']) test(`${path} opens on an emailed code with a password fallback`, async ({ page }) => {
+    await fixture(page, path, 'ok', { usePassword: false })
+    const card = page.locator('section[data-auth-card="true"]')
+    await expect(card.getByLabel('Email address', { exact: true })).toHaveAttribute('autocomplete', 'email')
+    await expect(card.getByLabel('Password', { exact: true })).toHaveCount(0)
+    await expect(card.getByRole('button', { name: path === '/sign-in' ? 'Use my password instead' : 'Create a password instead', exact: true })).toHaveAttribute('type', 'button')
+    expect(await page.evaluate(() => window.fixtureCalls)).toEqual([])
 })
 
 for (const path of ['/sign-in', '/sign-up']) test(`${path} uses the shared contour-free shell without losing form semantics`, async ({ page }) => {
