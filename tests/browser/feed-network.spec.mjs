@@ -62,6 +62,7 @@ async function fixture(page, { noNetworkSeed = false, existingLocation = '', net
             if (state.hold?.kind === 'post') await state.hold.promise;
             return json(state.postStatus, state.postStatus === 200 ? { id: 'saved-post', content: request.postDataJSON().content } : { error: 'PRIVATE_UPSTREAM_ERROR_DO_NOT_RENDER' });
         }
+        if (url.pathname === '/api/my-nsso/requests' && method === 'GET') return json(200, { discoverable: true, incoming: [] });
         if (url.pathname === '/api/my-nsso/connections') { if (state.hold?.kind === 'network') await state.hold.promise; return json(state.networkStatus, state.networkStatus === 200 ? { connections: [] } : { error: 'PRIVATE_UPSTREAM_ERROR_DO_NOT_RENDER' }); }
         if (url.pathname.startsWith('/api/my-nsso/connections/')) {
             if (method === 'PATCH') { if (state.hold?.kind === 'location') await state.hold.promise; return json(state.patchStatus, { success: state.patchStatus === 200 }); }

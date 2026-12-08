@@ -33,7 +33,7 @@ test.beforeAll(async () => {
 })
 
 async function mount(page) {
-    const state = { status: 200, writes: [], gate: null }
+    const state = { status: 200, writes: [], gate: null, requests: [], searches: [] }
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.route('https://nsso.test/**', async route => {
         const request = route.request(), path = new URL(request.url()).pathname
@@ -43,6 +43,15 @@ async function mount(page) {
             state.writes.push({ method: request.method(), body: request.postDataJSON() })
             if (state.gate) await state.gate
             return route.fulfill({ status: state.status, contentType: 'application/json', body: JSON.stringify({ success: state.status === 200 }) })
+        }
+        if (path === '/api/my-nsso/requests') {
+            if (request.method() === 'GET') return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ discoverable: true, incoming: [] }) })
+            state.requests.push(request.postDataJSON())
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'requested' }) })
+        }
+        if (path === '/api/my-nsso/discover') {
+            state.searches.push(new URL(request.url()).searchParams.get('q'))
+            return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ people: [{ userId: '00000000-0000-4000-8000-0000000000aa', username: 'synthetic-founder', fullName: 'Synthetic Founder', headline: 'Founder at Example Co', profilePicUrl: null, relation: 'none' }] }) })
         }
         if (path !== '/white-help') throw Error('Unexpected fixture request ' + path)
         return route.fulfill({ contentType: 'text/html', body: '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fixture.css"><div id="root"></div><script src="/fixture.js"></script>' })
@@ -215,15 +224,17 @@ test('Add notes and Edit notes remain compact one-line horizontal actions from n
     expect(state.writes).toEqual([])
 })
 
-test('network discovery uses the compact shared Coming soon badge without dash punctuation', async ({ page }) => {
-    await mount(page)
-    await expect(page.getByText('Discover nsso users', { exact: true })).toBeVisible()
-    const badge = page.getByText('Coming soon', { exact: true })
-    await expect(badge).toBeVisible()
-    const rendered = await badge.evaluate(element => ({ font: getComputedStyle(element).fontSize, whiteSpace: getComputedStyle(element).whiteSpace, height: element.closest('[data-coming-soon-badge]').getBoundingClientRect().height }))
-    expect(rendered.font).toBe('10px')
-    expect(rendered.whiteSpace).toBe('nowrap')
-    expect(rendered.height).toBeGreaterThanOrEqual(20)
-    expect(rendered.height).toBeLessThanOrEqual(24)
+test('network discovery finds people by job or company and sends a connection request', async ({ page }) => {
+    const state = await mount(page)
+    await expect(page.getByRole('heading', { name: 'Find people on nsso', exact: true })).toBeVisible()
+    await expect(page.getByRole('checkbox', { name: 'Show me in nsso search' })).toBeChecked()
+    await page.getByRole('searchbox', { name: 'Find people on nsso', exact: true }).fill('Founder')
+    const add = page.getByRole('button', { name: 'Add Synthetic Founder to My nsso', exact: true })
+    await expect(add).toBeVisible()
+    expect(state.searches).toEqual(['Founder'])
+    await expect(page.getByText('Founder at Example Co', { exact: true })).toBeVisible()
+    await add.click()
+    await expect(page.getByRole('button', { name: 'Withdraw request to Synthetic Founder', exact: true })).toBeVisible()
+    expect(state.requests).toEqual([{ action: 'send', userId: '00000000-0000-4000-8000-0000000000aa' }])
     await expect(page.locator('main')).not.toContainText('—')
 })

@@ -15,7 +15,7 @@ import { boundedClientRead } from '@/lib/client-read'
 import Link from 'next/link'
 import { LIGHT_PANEL } from '@/components/ui/light-panel'
 import { cn } from '@/lib/utils'
-import ComingSoonBadge from '@/components/ui/ComingSoonBadge'
+import FindPeople from './FindPeople'
 
 interface MyNssoTabProps {
     initialData?: {
@@ -145,18 +145,15 @@ export default function MyNssoTab({ initialData }: MyNssoTabProps) {
             {loadError && <div role="alert" className="rounded-xl border border-slate-500/20 p-4 text-slate-950"><p>{loadError}</p><LightButton type="button" className="mt-3 min-h-11 px-4 py-2" contentClassName="text-sm text-slate-900" onClick={() => { void loadConnections() }}>Retry connections</LightButton></div>}
             <GlassCard refractive className="relative p-4 sm:p-6 lg:p-8">
                 {/* Header Section */}
-                <div className="text-left space-y-2 mb-6 md:pr-52">
+                <div className="text-left space-y-2 mb-6">
                     <h2 className="text-2xl font-bold text-slate-950 sm:text-3xl">My nsso Network</h2>
                     <p className="text-slate-900 max-w-lg">
                         Your personal timeline of everyone you&apos;ve met.
-                        Scan QR codes to build your journey.
+                        Find people below, or scan their QR code when you meet.
                     </p>
                 </div>
 
-                <div className="mb-6 flex w-fit max-w-full flex-wrap items-center gap-2 md:absolute md:right-8 md:top-8 md:mb-0 md:max-w-44">
-                    <span className="whitespace-nowrap text-sm text-slate-900">Discover nsso users</span>
-                    <ComingSoonBadge />
-                </div>
+                <FindPeople onConnected={() => { void loadConnections() }} />
 
                 {connections.length === 0 && !loadError && <section aria-labelledby="network-start-title" className="mb-6 rounded-2xl border border-slate-500/20 bg-white/40 p-5 text-slate-950">
                     <h3 id="network-start-title" className="text-lg font-semibold">Start with someone you know</h3>
