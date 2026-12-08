@@ -71,7 +71,7 @@ jobs:
             echo 'Authorization regression gate unexpectedly accepted an unsafe policy'
             exit 1
           fi
-          node -e "const fs=require('node:fs');if(!fs.readFileSync(process.argv[1],'utf8').includes('NSSO_NEGATIVE_CONTROL: anonymous avatar upload bypassed ownership RLS'))process.exit(1)" "$NSSO_CI_DIR/private/negative-check.log"
+          node -e "const fs=require('node:fs');const log=fs.readFileSync(process.argv[1],'utf8');if(!log.includes('NSSO_NEGATIVE_CONTROL: anonymous avatar upload bypassed ownership RLS')){console.log(log.split('\\n').filter(line=>/^PASS |Error|assert|expected|actual/i.test(line)).slice(0,40).join('\\n'));process.exit(1)}" "$NSSO_CI_DIR/private/negative-check.log"
           node scripts/security/verify-fresh-project.mjs "$NSSO_CI_DIR/private/local-status.json" "$NSSO_CI_DIR/private/after-negative-evidence" --existing
       - name: Stop isolated services
         if: always()
