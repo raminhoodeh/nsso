@@ -13,7 +13,7 @@ export function runtimeScope(path: string, method: string): string | null {
     if (path.startsWith('/api/razinflix/') && mutations.has(method)) return 'film_write'
     if (['/api/deity/chat','/api/deity/places'].includes(path) && method === 'POST') return 'chat'
     if (path === '/api/health') return 'health'
-    if (path === '/api/check-username') return 'lookup'
+    if (path === '/api/check-username' || path === '/api/my-nsso/discover') return 'lookup'
     if (['/api/polar-checkout','/api/cancel-subscription','/api/webhooks/polar','/api/deity/validate-link'].includes(path)) return null
     return mutations.has(method) ? 'mutation' : null
 }

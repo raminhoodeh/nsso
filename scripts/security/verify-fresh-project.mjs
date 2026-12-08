@@ -107,6 +107,23 @@ try{
   assert.equal(ok(await owner.client.from('my_nsso').select('id').eq('user_id',other.id)).length,0)
   denied(await owner.client.from('my_nsso').update({connected_user_id:admin.id}).eq('user_id',owner.id))
  })
+ await check('My nsso discovery requests need acceptance and search honours hidden members',async()=>{
+  denied(await anon.rpc('search_nsso_people',{p_query:'synthetic'}));denied(await anon.rpc('request_my_nsso',{p_to_user_id:admin.id}))
+  denied(await owner.client.rpc('search_nsso_people',{p_query:'a'}));denied(await other.client.rpc('request_my_nsso',{p_to_user_id:other.id}))
+  denied(await other.client.from('my_nsso_requests').select('*'));denied(await other.client.from('my_nsso_requests').insert({from_user_id:admin.id,to_user_id:other.id}))
+  assert.equal(ok(await other.client.rpc('request_my_nsso',{p_to_user_id:admin.id})).status,'requested')
+  assert.equal(ok(await other.client.from('my_nsso').select('id').eq('user_id',other.id).eq('connected_user_id',admin.id)).length,0)
+  denied(await owner.client.rpc('respond_my_nsso',{p_user_id:other.id,p_action:'accept'}))
+  const inbox=ok(await admin.client.rpc('my_nsso_inbox'));assert.deepEqual(inbox.incoming.map(r=>r.userId),[other.id])
+  assert.equal(ok(await admin.client.rpc('respond_my_nsso',{p_user_id:other.id,p_action:'accept'})).status,'connected')
+  assert.equal(ok(await other.client.from('my_nsso').select('id').eq('user_id',other.id).eq('connected_user_id',admin.id)).length,1)
+  assert.equal(ok(await admin.client.rpc('my_nsso_inbox')).incoming.length,0)
+  const me=ok(await admin.client.from('users').select('username').eq('id',admin.id).single()).username
+  for(const row of ok(await admin.client.rpc('search_nsso_people',{p_query:me})))assert.notEqual(row.user_id,admin.id)
+  const hidden=await admin.client.rpc('set_nsso_discoverable',{p_discoverable:false})
+  if(!hidden.error)assert.equal(ok(await owner.client.rpc('search_nsso_people',{p_query:me})).some(row=>row.user_id===admin.id),false)
+  if(!hidden.error)ok(await admin.client.rpc('set_nsso_discoverable',{p_discoverable:true}))
+ })
  await check('Storage cutover denies direct writes while validated replacement assets and legacy owner deletion work',async()=>{
   const jpeg=await sharp({create:{width:2,height:2,channels:3,background:'#224466'}}).jpeg().toBuffer(),key=randomUUID()+'.jpg'
   const anonymousUpload=await anon.storage.from('avatars').upload(owner.id+'/'+key,jpeg,{contentType:'image/jpeg'})

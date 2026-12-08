@@ -117,7 +117,8 @@ const scopeInventory = [
     ['POST', '/api/earnings/paypal', 'mutation'], ['GET', '/api/earnings/stats', null], ['GET', '/api/health', 'health'],
     ['GET', '/api/me', null], ['POST', '/api/me/settings', 'mutation'], ['POST', '/api/my-nsso/connect', 'mutation'],
     ['PATCH', '/api/my-nsso/connections/[id]', 'mutation'], ['DELETE', '/api/my-nsso/connections/[id]', 'mutation'],
-    ['GET', '/api/my-nsso/connections', null], ['GET', '/api/news-feed/[postId]/comments', null],
+    ['GET', '/api/my-nsso/connections', null], ['GET', '/api/my-nsso/discover', 'lookup'],
+    ['GET', '/api/my-nsso/requests', null], ['POST', '/api/my-nsso/requests', 'mutation'], ['GET', '/api/news-feed/[postId]/comments', null],
     ['POST', '/api/news-feed/[postId]/comments', 'mutation'], ['POST', '/api/news-feed/[postId]/like', 'mutation'],
     ['DELETE', '/api/news-feed/[postId]/like', 'mutation'], ['GET', '/api/news-feed', null], ['POST', '/api/news-feed', 'mutation'],
     ['GET', '/api/places/photo', 'photo'], ['POST', '/api/polar-checkout', null], ['POST', '/api/products/[id]/payment', 'mutation'],
@@ -137,7 +138,7 @@ test('every existing API method preserves its former scope and four retired POST
         assert.equal(globalThis.__runtimeRouteCalls.length, expected ? 1 : 0, `${method} ${path}`)
         if (expected) { scoped++; assert.equal(globalThis.__runtimeRouteCalls[0].args.p_scope, expected) }
     }
-    assert.equal(scoped, 28); assert.equal(scopeInventory.length, 39)
+    assert.equal(scoped, 30); assert.equal(scopeInventory.length, 42)
     assert.deepEqual(scopeInventory.filter(([method, , scope]) => method === 'POST' && !scope).map(([, path]) => path).sort(), [
         '/api/cancel-subscription', '/api/deity/validate-link', '/api/polar-checkout', '/api/webhooks/polar',
     ])
