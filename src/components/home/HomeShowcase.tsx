@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /* -------------------------------------------------------------------------- */
@@ -179,18 +180,23 @@ export function HomeDeityDemo() {
 /* Your circle: a card that turns over to show the QR you share in person.     */
 /* -------------------------------------------------------------------------- */
 
-function QrPattern() {
-    // A decorative, deterministic QR-like pattern (not a scannable code).
-    const cells: ReactNode[] = []
+// A decorative, deterministic QR-like pattern (not a scannable code).
+const QR_CELLS: Array<[number, number]> = (() => {
+    const out: Array<[number, number]> = []
     let seed = 7
-    const next = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
     for (let y = 0; y < 21; y++) {
         for (let x = 0; x < 21; x++) {
             const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13)
             if (finder) continue
-            if (next() > 0.52) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />)
+            seed = (seed * 9301 + 49297) % 233280
+            if (seed / 233280 > 0.52) out.push([x, y])
         }
     }
+    return out
+})()
+
+function QrPattern() {
+    const cells: ReactNode[] = QR_CELLS.map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />)
     const finder = (fx: number, fy: number) => (
         <g key={`${fx}-${fy}`}>
             <rect x={fx} y={fy} width="7" height="7" />
@@ -249,7 +255,7 @@ export function HomeFinale({ signedIn }: { signedIn: boolean }) {
                 <a href={signedIn ? '/dashboard' : '#mint-your-card'} data-home-create-profile="true" className="nsso-mint-cta inline-flex items-center justify-center">
                     {signedIn ? 'Open my nsso' : 'Mint your card'}
                 </a>
-                <a href="/ramin" className="nsso-ghost-cta inline-flex items-center justify-center">See a real profile</a>
+                <Link href="/ramin" className="nsso-ghost-cta inline-flex items-center justify-center">See a real profile</Link>
             </div>
             <footer data-home-contact="true" className="mt-20 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-[#8F8778]">
                 <span>© {new Date().getFullYear()} nsso</span>
