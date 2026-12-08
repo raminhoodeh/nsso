@@ -27,11 +27,14 @@ import {
     PROFILE_PAGE_TOP_CLEARANCE_CLASS,
 } from '@/components/profile/profileLayout'
 import MetaPixelConsent from '@/components/analytics/MetaPixelConsent'
+import PrivateMemberCard from '@/components/profile/PrivateMemberCard'
+import { getPrivateMembership } from '@/lib/private-membership'
 import { cookies } from 'next/headers'
 import { META_PIXEL_CONSENT_COOKIE, parseMetaPixelConsent } from '@/lib/analytics/metaPixel'
 
 interface PageProps {
     params: Promise<{ username: string }>
+    searchParams?: Promise<Record<string, string | string[] | undefined>>
 }
 
 // Generate metadata for SEO
@@ -54,8 +57,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 }
 
-export default async function PublicProfilePage({ params }: PageProps) {
+export default async function PublicProfilePage({ params, searchParams }: PageProps) {
     const { username } = await params
+    const privateMembership = getPrivateMembership(username, { look: (await searchParams)?.look })
     const isRaminProfile = username.toLowerCase() === 'ramin'
     const pixelId = isRaminProfile ? process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() : undefined
     const initialPixelConsent = isRaminProfile
@@ -108,7 +112,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
     return (
         <>
-            <main data-profile-page="public" className={`min-h-screen pb-40 text-slate-950 [text-shadow:none] ${PROFILE_PAGE_TOP_CLEARANCE_CLASS} ${viewer ? 'md:pt-8' : ''}`}>
+            <main data-profile-page="public" data-profile-theme={privateMembership ? 'private' : undefined} className={`min-h-screen pb-40 text-slate-950 [text-shadow:none] ${PROFILE_PAGE_TOP_CLEARANCE_CLASS} ${viewer ? 'md:pt-8' : ''}`}>
             {/* Navigation */}
             <div className={viewer ? "md:hidden" : ""}>
                 <Header
@@ -141,6 +145,14 @@ export default async function PublicProfilePage({ params }: PageProps) {
                                 profilePicUrl={profile.profile_pic_url}
                                 username={username}
                                 fullName={profile.full_name || 'Profile'}
+                            />
+                        )}
+
+                        {/* nsso Private membership card */}
+                        {privateMembership && (
+                            <PrivateMemberCard
+                                fullName={profile?.full_name || username}
+                                membership={privateMembership}
                             />
                         )}
 
