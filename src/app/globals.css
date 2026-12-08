@@ -1038,8 +1038,10 @@ html[data-nsso-theme="gold"] :is(.nsso-crystal-panel, .home-crystal-glass, .home
   z-index: 7;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(10 10 9 / 96%)) !important;
-  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%);
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgb(217 180 106 / 8%), transparent 55%),
+    linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(10 10 9 / 96%)) !important;
+  box-shadow: inset 0 1px 0 rgb(241 215 154 / 22%), inset 0 0 0 1px rgb(217 180 106 / 22%);
 }
 html[data-nsso-theme="gold"] :is(.nsso-crystal-panel, .home-crystal-glass) {
   color-scheme: dark;
@@ -2047,4 +2049,77 @@ html[data-flourishes="on"] [data-reveal="true"] {
   text-overflow: ellipsis;
   font-weight: 600;
   color: #F6F0E4;
+}
+
+/* ===== Premium pass across the app (gold theme) ===== */
+/* Titles set in the house serif, like the home page and member profiles. */
+html[data-nsso-theme="gold"] :is(main, [data-auth-card="true"]) :is(h1, h2, h3).font-bold:not(.sr-only),
+html[data-nsso-theme="gold"] [data-editor-accordion] button span.text-xl.font-bold {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size-adjust: 0.5;
+  color: #F6F0E4;
+}
+/* Small caps labels pick up the gold. */
+html[data-nsso-theme="gold"] main label.uppercase,
+html[data-nsso-theme="gold"] main :is(p, span, h3).uppercase.tracking-widest {
+  color: #C9B37F;
+  letter-spacing: 0.16em;
+}
+/* The app dock uses the gold accent for everyone. */
+html[data-nsso-theme="gold"] .nsso-app-dock {
+  --nsso-dock-accent: #D9B46A;
+  border-color: rgb(217 180 106 / 26%);
+}
+/* Fields: a warm focus ring instead of the default outline. */
+html[data-nsso-theme="gold"] main :is(input, textarea, select):focus-visible {
+  outline: 1px solid rgb(217 180 106 / 70%);
+  outline-offset: 2px;
+}
+html[data-nsso-theme="gold"] ::placeholder {
+  color: rgb(185 177 161 / 55%);
+}
+/* Gold scrollbar thumb on desktop. */
+html[data-nsso-theme="gold"] {
+  scrollbar-color: rgb(217 180 106 / 35%) transparent;
+}
+/* Dashboard greeting */
+.nsso-greeting-url {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #D9B46A;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 35%);
+  transition: background-color 200ms ease;
+}
+.nsso-greeting-url:hover { background: rgb(217 180 106 / 8%); }
+.nsso-greeting-meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  width: 96px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(246 240 228 / 12%);
+}
+.nsso-greeting-meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a9853f, #f1d79a);
+  transition: width 600ms ease;
+}
+/* Auth card: a larger serif title. */
+html[data-nsso-theme="gold"] [data-auth-card="true"] h1 {
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+/* The dock rule above is unlayered, so it outranks Tailwind's lg:hidden.
+   On desktop dashboard pages the sidebar already carries navigation. */
+@media (min-width: 1024px) {
+  .nsso-app-dock.lg\:hidden { display: none; }
 }
