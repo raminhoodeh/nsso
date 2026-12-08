@@ -148,21 +148,32 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
                     {/* Left Column - Primary Identity & Resume */}
                     <div className="space-y-6">
-                        {/* Profile Picture */}
-                        {profile?.profile_pic_url && (
-                            <ProfileQRCodeToggle
-                                profilePicUrl={profile.profile_pic_url}
-                                username={username}
-                                fullName={profile.full_name || 'Profile'}
-                            />
-                        )}
-
-                        {/* nsso Private membership card */}
-                        {privateMembership && (
-                            <PrivateMemberCard
-                                fullName={profile?.full_name || username}
-                                membership={privateMembership}
-                            />
+                        {isPrivate && privateMembership ? (
+                            /* nsso Private hero: portrait and membership card side by side */
+                            <div className="nsso-private-hero flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
+                                {profile?.profile_pic_url && (
+                                    <div data-private-portrait className="w-[168px] shrink-0">
+                                        <ProfileQRCodeToggle
+                                            profilePicUrl={profile.profile_pic_url}
+                                            username={username}
+                                            fullName={profile.full_name || 'Profile'}
+                                        />
+                                    </div>
+                                )}
+                                <PrivateMemberCard
+                                    fullName={profile?.full_name || username}
+                                    membership={privateMembership}
+                                />
+                            </div>
+                        ) : (
+                            /* Profile Picture */
+                            profile?.profile_pic_url && (
+                                <ProfileQRCodeToggle
+                                    profilePicUrl={profile.profile_pic_url}
+                                    username={username}
+                                    fullName={profile.full_name || 'Profile'}
+                                />
+                            )
                         )}
 
                         {/* Name and Headline */}
@@ -185,6 +196,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                                     {profile.headline}
                                 </p>
                             )}
+                            {isPrivate && <span aria-hidden="true" className="nsso-private-rule mx-auto mb-7 block h-px w-28 lg:mx-0" />}
 
                             {/* Add to My nsso Button (Visible to everyone except self) */}
                             {user.id !== viewer?.id && (
@@ -194,6 +206,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                                         profileUserId={user.id}
                                         isLoggedIn={!!viewer}
                                         initialIsConnected={connectionExists}
+                                        className={isPrivate ? 'nsso-private-cta' : ''}
                                     />
                                 </div>
                             )}

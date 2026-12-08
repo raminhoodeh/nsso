@@ -12,7 +12,7 @@ export default function PrivateMemberCard({ fullName, membership }: PrivateMembe
             data-private-member-card="true"
             role="img"
             aria-label={`nsso Private ${membership.tierLabel.toLowerCase()} card for ${fullName}${membership.memberNumber ? `, ${formatMemberNumber(membership.memberNumber)}` : ''}`}
-            className="nsso-private-card relative mx-auto w-full max-w-[420px] overflow-hidden rounded-[22px] p-6"
+            className="nsso-private-card relative mx-auto w-full max-w-[420px] overflow-hidden rounded-[22px] p-6 sm:mx-0 sm:max-w-[400px] sm:flex-1"
         >
             <div aria-hidden="true" className="relative z-10 flex h-full flex-col justify-between gap-10">
                 <div className="flex items-start justify-between gap-4">

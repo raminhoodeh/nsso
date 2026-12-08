@@ -499,3 +499,117 @@ body {
   font-size: 11px;
   letter-spacing: 0.24em;
 }
+
+/* nsso Private: premium details */
+[data-profile-theme="private"] {
+  position: relative;
+  isolation: isolate;
+}
+/* Quiet vignette and a faint gold horizon behind the page. */
+[data-profile-theme="private"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 420px at 85% 110%, rgb(217 180 106 / 6%), transparent 70%),
+    radial-gradient(140% 100% at 50% 0%, transparent 55%, rgb(0 0 0 / 55%) 100%);
+}
+[data-profile-theme="private"] ::selection {
+  background: rgb(217 180 106 / 35%);
+  color: #fff;
+}
+/* Portrait: circular, with a fine gold ring. */
+[data-private-portrait] .rounded-3xl {
+  border-radius: 999px;
+}
+[data-private-portrait] > * {
+  max-width: 168px;
+}
+[data-private-portrait] .rounded-3xl:first-child,
+[data-private-portrait] .backface-hidden {
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 70%), 0 0 0 6px #050505, 0 0 0 7px rgb(217 180 106 / 25%), 0 24px 50px -20px rgb(0 0 0 / 90%);
+}
+/* The card lifts gently on hover, like turning it in the light. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nsso-private-card {
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 600ms ease;
+  }
+  .nsso-private-card:hover {
+    transform: perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-4px);
+    box-shadow: inset 0 0 0 1px rgb(217 180 106 / 55%), 0 36px 80px -24px rgb(0 0 0 / 90%), 0 0 40px -10px rgb(217 180 106 / 25%);
+  }
+}
+/* A slow, staggered entrance for the hero. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-profile-theme="private"] .nsso-private-hero,
+  [data-profile-theme="private"] .nsso-private-name,
+  [data-profile-theme="private"] h1 + p,
+  [data-profile-theme="private"] .nsso-private-rule {
+    animation: nsso-private-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  [data-profile-theme="private"] .nsso-private-name { animation-delay: 120ms; }
+  [data-profile-theme="private"] h1 + p { animation-delay: 220ms; }
+  [data-profile-theme="private"] .nsso-private-rule { animation-delay: 320ms; }
+}
+@keyframes nsso-private-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+/* Gold call to action. */
+[data-profile-theme="private"] .nsso-private-cta {
+  background: linear-gradient(135deg, #f2d898, #c99a4b 55%, #e9cc86) !important;
+  color: #120f0a !important;
+  box-shadow: 0 10px 30px -12px rgb(217 180 106 / 60%) !important;
+  letter-spacing: 0.04em;
+}
+[data-profile-theme="private"] .nsso-private-cta [data-light-button-content],
+[data-profile-theme="private"] .nsso-private-cta [data-light-button-content] * {
+  color: #120f0a !important;
+  text-shadow: none !important;
+}
+/* Hide the white glass layers so the gold shows through. */
+[data-profile-theme="private"] .nsso-private-cta > :not([data-light-button-content]) {
+  display: none !important;
+}
+[data-profile-theme="private"] .nsso-private-cta::before,
+[data-profile-theme="private"] .nsso-private-cta::after {
+  display: none !important;
+}
+[data-profile-theme="private"] .nsso-private-cta:focus-visible {
+  outline: 2px solid #F5EFE3;
+  outline-offset: 3px;
+}
+/* Section titles carry a small gold rule, like a printed menu. */
+[data-profile-theme="private"] .nsso-profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+[data-profile-theme="private"] .nsso-profile-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  max-width: 220px;
+  background: linear-gradient(90deg, rgb(217 180 106 / 55%), transparent);
+}
+/* Cards and link rows warm up on hover. */
+[data-profile-theme="private"] a .nsso-crystal-panel,
+[data-profile-theme="private"] .nsso-crystal-panel {
+  transition: box-shadow 300ms ease, transform 300ms ease;
+}
+[data-profile-theme="private"] a:hover .nsso-crystal-panel::after {
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 60%), 0 0 30px -12px rgb(217 180 106 / 40%);
+}
+[data-profile-theme="private"] a:hover .nsso-profile-arrow {
+  transform: translateX(3px);
+}
+[data-profile-theme="private"] .nsso-profile-arrow {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+/* Generous reading measure for the bio. */
+[data-profile-theme="private"] .whitespace-pre-wrap {
+  line-height: 1.75;
+}
