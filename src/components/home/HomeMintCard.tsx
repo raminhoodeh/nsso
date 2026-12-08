@@ -95,7 +95,7 @@ export default function HomeMintCard() {
                         : 'Type your name to mint your card'
 
     return (
-        <section data-home-mint="true" aria-labelledby={`${id}-title`} className={`nsso-mint mx-auto w-full max-w-5xl px-5 pb-20 sm:px-8`}>
+        <section id="mint-your-card" data-home-mint="true" aria-labelledby={`${id}-title`} className={`nsso-mint mx-auto w-full max-w-5xl scroll-mt-24 px-5 py-16 sm:px-8 lg:py-24`}>
             <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
                 <div
                     ref={stageRef}

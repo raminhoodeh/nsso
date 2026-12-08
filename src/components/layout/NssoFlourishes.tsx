@@ -14,9 +14,10 @@ export const SPARKLE_TARGETS = [
 /** Sections that rise gently into place the first time they scroll into view. */
 export const REVEAL_TARGETS = [
     '[data-home-mint]',
-    '[data-home-intro]',
-    '[data-home-claim-card]',
-    '[data-home-offer-card]',
+    '[data-home-layers]',
+    '[data-home-deity]',
+    '[data-home-circle]',
+    '[data-home-finale]',
     '#profile-projects',
     '#profile-products',
     '.nsso-private-timeline',

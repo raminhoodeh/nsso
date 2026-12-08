@@ -58,7 +58,7 @@ test.beforeAll(async () => {
         },[]);
         return <Header/>;
       }
-      window.fixtureRender=screen=>root.render(screen==='home'?<Home/>:screen==='sidebar'?<Sidebar/>:<DestinationHeader/>);
+      window.fixtureRender=screen=>root.render(screen==='home'?<Home/>:screen==='claim'?<><Header/><Claim/></>:screen==='sidebar'?<Sidebar/>:<DestinationHeader/>);
       window.fixtureRetainClaim=mode=>root.render(<React.Activity mode={mode}><Claim/></React.Activity>);
     `}
   })
@@ -147,103 +147,27 @@ test('core top bar keeps its sky coating, geometry and readable controls across 
   expect(errors).toEqual([])
 })
 
-test('homepage uses desktop columns without carrying that layout onto mobile', async ({ page }, testInfo) => {
+test('redesigned homepage renders every section without overflow at phone and desktop widths', async ({ page }, testInfo) => {
   const { errors } = await fixture(page)
   await page.addStyleTag({ content: layoutCss })
-  const widths = testInfo.project.name === 'desktop' ? [1920, 1440, 1280, 1024, 768] : [390, 320]
+  const widths = testInfo.project.name === 'desktop' ? [1440, 1024, 768] : [390, 320]
   for (const width of widths) {
     await page.setViewportSize({ width, height: 1000 })
-    const layout = await page.evaluate(() => {
-      const rect = selector => {
-        const r = document.querySelector(selector).getBoundingClientRect()
-        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }
-      }
-      return {
-        heroHeadline: rect('[data-home-hero] h1'),
-        heroWords: [...document.querySelectorAll('[data-home-hero-word]')].map(el => { const r = el.getBoundingClientRect(); return { word: el.dataset.homeHeroWord, left: r.left, right: r.right, top: r.top, bottom: r.bottom } }),
-        supportingFontSizes: [...document.querySelectorAll('[data-home-offer-card] p, [data-home-contact]')].map(el => parseFloat(getComputedStyle(el).fontSize)),
-        intro: rect('[data-home-intro]'), demo: rect('[data-home-intro] figure'), story: rect('[data-home-story]'),
-        claim: rect('[data-home-actions-layout] > section[aria-labelledby]'), offers: rect('[data-home-actions-layout] > section[aria-label]'),
-        claimCard: rect('[data-home-claim-card]'), monetiseCard: rect('[data-home-offer-card="monetise"]'), exampleCard: rect('[data-home-offer-card="example-profile"]'),
-        headlineParts: [...document.querySelectorAll('[data-home-hero] h1 > span')].map(el => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, right: r.right } }),
-        tagline: rect('[data-home-intro] h2 + p'),
-        contact: rect('[data-home-contact]'), vision: rect('[data-home-vision]'),
-        contactPadding: { top: getComputedStyle(document.querySelector('[data-home-contact]')).paddingTop, bottom: getComputedStyle(document.querySelector('[data-home-contact]')).paddingBottom },
-        bottomPadding: parseFloat(getComputedStyle(document.querySelector('[data-home-vision]')).paddingBottom),
-        cardCoatings: [...document.querySelectorAll('.home-sky-glass')].map(el => { const s = getComputedStyle(el, '::after'); return { content: s.content, background: s.backgroundImage, pointerEvents: s.pointerEvents, zIndex: s.zIndex } }),
-        overflow: document.documentElement.scrollWidth > innerWidth,
-      }
-    })
-    expect(layout.overflow, `Overflow at ${width}px`).toBe(false)
-    expect(layout.demo.height).toBeGreaterThan(200)
-    expect(layout.contactPadding.top).toBe(layout.contactPadding.bottom)
-    expect(Math.abs(layout.contact.top - Math.max(layout.claim.bottom, layout.offers.bottom))).toBeLessThanOrEqual(1)
-    expect(Math.abs(layout.contact.bottom - layout.vision.top)).toBeLessThanOrEqual(1)
-    if (width >= 1024) {
-      expect(layout.bottomPadding).toBe(24)
-      expect(layout.cardCoatings).toHaveLength(3)
-      for (const coating of layout.cardCoatings) {
-        expect(coating.background).toContain('linear-gradient')
-        expect(coating.pointerEvents).toBe('none')
-        expect(coating.zIndex).toBe('7')
-      }
-      expect(Math.abs(layout.headlineParts[0].top - layout.headlineParts[1].top)).toBeLessThanOrEqual(1)
-      expect(layout.headlineParts[1].right).toBeLessThanOrEqual(width)
-      const words = [...layout.heroWords].sort((a, b) => a.top - b.top)
-      expect(words.map(item => item.word)).toEqual(['clarify', 'organise', 'discover', 'present'])
-      for (const word of words) expect(Math.abs((word.left + word.right) / 2 - width / 2)).toBeLessThanOrEqual(1)
-      expect(words[0].bottom).toBeLessThan(words[1].top)
-      expect(words[1].bottom).toBeLessThan(layout.heroHeadline.top)
-      expect(layout.heroHeadline.bottom).toBeLessThan(words[2].top)
-      expect(words[2].bottom).toBeLessThan(words[3].top)
-      const center = (layout.heroHeadline.top + layout.heroHeadline.bottom) / 2
-      const above = center - (words[0].top + words[1].bottom) / 2
-      const below = (words[2].top + words[3].bottom) / 2 - center
-      expect(Math.abs(above - below)).toBeLessThanOrEqual(1)
-      expect(layout.supportingFontSizes).toEqual([18, 18, 18])
-      expect(layout.demo.right).toBeLessThan(layout.story.left)
-      expect(Math.min(layout.demo.bottom, layout.story.bottom)).toBeGreaterThan(Math.max(layout.demo.top, layout.story.top))
-      expect(layout.offers.right).toBeLessThan(layout.claim.left)
-      expect(Math.abs(layout.monetiseCard.top - layout.claimCard.top)).toBeLessThanOrEqual(1)
-      expect(Math.abs(layout.exampleCard.bottom - layout.claimCard.bottom)).toBeLessThanOrEqual(1)
-      expect(layout.monetiseCard.bottom).toBeLessThan(layout.exampleCard.top)
-      expect(Math.abs(layout.monetiseCard.height - layout.exampleCard.height)).toBeLessThanOrEqual(1)
-      if (width >= 1440) {
-        expect(layout.intro.width).toBeGreaterThan(1280)
-        expect(layout.demo.width).toBeGreaterThanOrEqual(500)
-        expect(layout.demo.width).toBeLessThanOrEqual(520)
-      }
-    } else {
-      expect(layout.bottomPadding).toBe(96)
-      expect(layout.supportingFontSizes).toEqual([16, 16, 16])
-      expect([...layout.heroWords].sort((a, b) => a.top - b.top).map(item => item.word)).toEqual(['clarify', 'organise', 'present', 'discover'])
-      for (const coating of layout.cardCoatings) expect(coating.content).toBe('none')
-      expect(layout.headlineParts[0].bottom).toBeLessThanOrEqual(layout.headlineParts[1].top + 2)
-      expect(layout.demo.bottom).toBeLessThanOrEqual(layout.story.top)
-      expect(layout.claim.bottom).toBeLessThanOrEqual(layout.offers.top)
-      if (width >= 768) {
-        expect(layout.monetiseCard.right).toBeLessThan(layout.exampleCard.left)
-        expect(Math.abs(layout.monetiseCard.top - layout.exampleCard.top)).toBeLessThanOrEqual(1)
-      } else {
-        expect(layout.monetiseCard.bottom).toBeLessThanOrEqual(layout.exampleCard.top)
-      }
-      expect(layout.demo.top - layout.tagline.bottom).toBeLessThanOrEqual(24)
+    for (const marker of ['data-home-hero', 'data-home-mint', 'data-home-layers', 'data-home-deity', 'data-home-circle', 'data-home-finale']) {
+      await expect(page.locator(`[${marker}]`)).toHaveCount(1)
     }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow, `no sideways scroll at ${width}px`).toBeLessThanOrEqual(1)
   }
-  await expect(page.locator('[data-home-intro] figure')).toHaveCount(1)
-  await expect(page.locator('[data-home-intro]')).toHaveClass(/home-crystal-glass/)
-  await expect(page.locator('[data-home-intro]')).not.toHaveClass(/home-sky-glass/)
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.emulateMedia({ forcedColors: 'active' })
-  expect(await page.locator('.home-sky-glass').first().evaluate(el => getComputedStyle(el, '::after').display)).toBe('none')
-  await page.emulateMedia({ forcedColors: 'none' })
-  await page.locator('.home-sky-glass').first().evaluate(el => el.setAttribute('data-tahoe-backdrop-backend', 'solid'))
-  expect(await page.locator('.home-sky-glass').first().evaluate(el => getComputedStyle(el, '::after').content)).toBe('none')
+  await page.getByRole('tab', { name: 'Shop' }).click()
+  await expect(page.getByRole('tab', { name: 'Shop' })).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('button', { name: /Turn the card over/ }).click()
+  await expect(page.getByRole('button', { name: /Turn the card back/ })).toHaveAttribute('aria-pressed', 'true')
   expect(errors).toEqual([])
 })
 
 test('claim keeps the requested name and offers retry after an Auth rejection',async({page})=>{
-  const {errors}=await fixture(page)
+  const {errors}=await fixture(page,'claim')
   await page.getByRole('textbox',{name:'Profile name'}).first().fill('my-name')
   await page.evaluate(()=>window.fixtureSessionMode='error')
   await page.getByRole('button',{name:'CLAIM IT',exact:true}).first().click()
@@ -257,7 +181,7 @@ test('claim keeps the requested name and offers retry after an Auth rejection',a
 })
 
 test('a signed-in home visitor keeps their name intent for explicit claiming',async({page})=>{
-  await fixture(page)
+  await fixture(page,'claim')
   await page.evaluate(()=>window.fixtureSessionMode='signed-in')
   await page.getByRole('textbox',{name:'Profile name'}).first().fill('chosen-name')
   await page.getByRole('button',{name:'CLAIM IT',exact:true}).first().click()
@@ -265,7 +189,7 @@ test('a signed-in home visitor keeps their name intent for explicit claiming',as
 })
 
 test('a late claim session cannot override navigation away from home',async({page})=>{
-  await fixture(page)
+  await fixture(page,'claim')
   await page.getByRole('textbox',{name:'Profile name'}).first().fill('kept-name')
   await page.evaluate(()=>window.fixtureSessionMode='pending')
   await page.getByRole('button',{name:'CLAIM IT',exact:true}).first().click()
@@ -279,7 +203,7 @@ test('a late claim session cannot override navigation away from home',async({pag
 })
 
 test('claim completion at the destination commit cannot navigate after its form is detached',async({page})=>{
-  await fixture(page)
+  await fixture(page,'claim')
   await page.getByRole('textbox',{name:'Profile name'}).fill('kept-name')
   await page.evaluate(()=>window.fixtureSessionMode='pending')
   await page.getByRole('button',{name:'CLAIM IT',exact:true}).click()
@@ -368,12 +292,3 @@ for(const screen of ['header','sidebar'])test(screen+' stalled sign-out recovers
   expect(await page.evaluate(()=>window.fixtureSignOutCalls)).toBe(1)
 })
 
-test('decorative video waits for visibility and blocked playback does not reject globally',async({page})=>{
-  const {errors,videoRequests}=await fixture(page)
-  await expect(page.locator('video')).toHaveAttribute('preload','none')
-  expect(videoRequests).toEqual([])
-  await page.evaluate(()=>window.fixtureIntersection([{isIntersecting:true}]))
-  await expect.poll(()=>videoRequests.length).toBeGreaterThan(0)
-  await page.waitForTimeout(100)
-  expect(errors).toEqual([])
-})
