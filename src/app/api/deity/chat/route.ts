@@ -20,6 +20,8 @@ import { withRuntimeGuard } from '@/lib/server/runtime-route';
 import { isUuid } from '@/lib/profile-mutations';
 
 export const maxDuration = 90;
+// "What's missing from my profile?", "help build my profile": answered from the user's own data.
+const OWN_PROFILE_REQUEST = /\b(?:my|our)\s+(?:nsso\s+)?(?:profile|page|cv|resum[eé])\b/i;
 const allowedToolNames = new Set(DEITY_TOOLS.map(tool => tool.name));
 
 // Category configuration with optimized thresholds
@@ -131,7 +133,7 @@ async function handlePOST(req: Request) {
             message.toLowerCase().includes('bio') ||
             message.toLowerCase().includes('headline') ||
             message.toLowerCase().includes('update')
-        );
+        ) || OWN_PROFILE_REQUEST.test(message);
 
         // Determine file filters and threshold based on category
         let filterFiles: string[] | null = null;
@@ -297,18 +299,31 @@ async function handlePOST(req: Request) {
 
             // Primary Search
             phase = 'retrieval';
-            const { data: primaryResults, error: primaryError } = await supabase.rpc('intelligent_search_openai_v1', {
-                query_embedding: embedding,
-                query_text: message,
-                profile_embedding: profileEmbedding,
-                match_threshold: threshold,
-                match_count: 8,
-                filter_files: filterFiles,
-                candidate_count: 50
-            });
+            // A broad, uncategorised search only adds optional background. If it fails,
+            // answer from the user's own profile instead of failing the whole chat.
+            // Explicit resource/category searches still fail truthfully.
+            const optionalRetrieval = filterFiles === null && !resourceFiles && !detectedCategory;
+            let primaryResults: any[] | null = null;
+            let primaryError: unknown = null;
+            try {
+                ({ data: primaryResults, error: primaryError } = await supabase.rpc('intelligent_search_openai_v1', {
+                    query_embedding: embedding,
+                    query_text: message,
+                    profile_embedding: profileEmbedding,
+                    match_threshold: threshold,
+                    match_count: 8,
+                    filter_files: filterFiles,
+                    candidate_count: 50
+                }));
+            } catch (err) {
+                if (!optionalRetrieval) throw err;
+                primaryError = err;
+            }
 
             if (!primaryError && primaryResults) {
                 documents = primaryResults;
+            } else if (optionalRetrieval) {
+                console.warn('Deity optional retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
             } else {
                 console.error('Deity retrieval unavailable', { code: 'RETRIEVAL_UNAVAILABLE', requestId });
                 throw new TypeError('Knowledge retrieval unavailable');

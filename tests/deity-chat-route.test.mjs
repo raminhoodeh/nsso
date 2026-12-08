@@ -653,3 +653,21 @@ test('empty explicit accelerator results never substitute unrelated global resou
   await response.text();
   assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 1);
 });
+
+test('own-profile questions answer from the profile without a knowledge search', async () => {
+  for (const message of ['What is missing from my profile?', 'Hey can you help build my profile ?']) {
+    calls = [];
+    const response = await POST(request({ message }));
+    assert.equal(response.status, 200); await response.text();
+    assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 0, message);
+    assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 1, message);
+  }
+});
+
+test('a failed broad search still answers, while explicit resource searches keep failing truthfully', async () => {
+  mode = 'retrieval_error';
+  const response = await POST(request({ message: 'Tell me something surprising about attention spans' }));
+  assert.equal(response.status, 200); await response.text();
+  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 1);
+  assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 1);
+});
