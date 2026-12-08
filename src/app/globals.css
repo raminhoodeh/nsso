@@ -395,7 +395,6 @@ body {
 }
 
 .nsso-private-card {
-  aspect-ratio: 1.586;
   background:
     radial-gradient(120% 90% at 100% 0%, rgb(217 180 106 / 22%), transparent 55%),
     linear-gradient(135deg, #1b1916 0%, #0b0b0a 48%, #1d1a15 100%);
@@ -520,16 +519,9 @@ body {
   background: rgb(217 180 106 / 35%);
   color: #fff;
 }
-/* Portrait: circular, with a fine gold ring. */
-[data-private-portrait] .rounded-3xl {
-  border-radius: 999px;
-}
-[data-private-portrait] > * {
-  max-width: 168px;
-}
-[data-private-portrait] .rounded-3xl:first-child,
-[data-private-portrait] .backface-hidden {
-  box-shadow: 0 0 0 1px rgb(217 180 106 / 70%), 0 0 0 6px #050505, 0 0 0 7px rgb(217 180 106 / 25%), 0 24px 50px -20px rgb(0 0 0 / 90%);
+/* Portrait: a true circle with a fine gold ring. */
+.nsso-private-portrait {
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 75%), 0 0 0 6px #050505, 0 0 0 7px rgb(217 180 106 / 25%), 0 24px 50px -20px rgb(0 0 0 / 90%);
 }
 /* The card lifts gently on hover, like turning it in the light. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -557,25 +549,31 @@ body {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
-/* Gold call to action. */
+/* Gold call to action. The shared glass shell forces a transparent
+   background, so the gold is painted on a layer beneath the label. */
 [data-profile-theme="private"] .nsso-private-cta {
-  background: linear-gradient(135deg, #f2d898, #c99a4b 55%, #e9cc86) !important;
-  color: #120f0a !important;
-  box-shadow: 0 10px 30px -12px rgb(217 180 106 / 60%) !important;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0 !important;
   letter-spacing: 0.04em;
+}
+[data-profile-theme="private"] .nsso-private-cta > :not([data-light-button-content]) {
+  display: none !important;
+}
+[data-profile-theme="private"] .nsso-private-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #f2d898, #c99a4b 55%, #e9cc86);
+  box-shadow: 0 10px 30px -12px rgb(217 180 106 / 60%);
 }
 [data-profile-theme="private"] .nsso-private-cta [data-light-button-content],
 [data-profile-theme="private"] .nsso-private-cta [data-light-button-content] * {
   color: #120f0a !important;
   text-shadow: none !important;
-}
-/* Hide the white glass layers so the gold shows through. */
-[data-profile-theme="private"] .nsso-private-cta > :not([data-light-button-content]) {
-  display: none !important;
-}
-[data-profile-theme="private"] .nsso-private-cta::before,
-[data-profile-theme="private"] .nsso-private-cta::after {
-  display: none !important;
 }
 [data-profile-theme="private"] .nsso-private-cta:focus-visible {
   outline: 2px solid #F5EFE3;
@@ -612,4 +610,55 @@ body {
 /* Generous reading measure for the bio. */
 [data-profile-theme="private"] .whitespace-pre-wrap {
   line-height: 1.75;
+}
+
+/* Dark top bar on member profiles, in place of the sky-blue glass. */
+[data-profile-theme="private"] {
+  --nsso-sky-glass-coating: linear-gradient(180deg, rgb(12 11 10 / 92%), rgb(8 8 7 / 88%));
+}
+[data-profile-theme="private"] .nsso-topbar-glass {
+  background: rgb(8 8 7 / 82%);
+  box-shadow: inset 0 -1px 0 rgb(217 180 106 / 22%);
+}
+[data-profile-theme="private"] .nsso-topbar-glass::after {
+  background: linear-gradient(180deg, rgb(12 11 10 / 92%), rgb(8 8 7 / 88%)) !important;
+}
+
+/* Swipeable rows for projects and products, instead of a long stack. */
+.nsso-private-carousel {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.5rem;
+  margin-inline: -1.5rem;
+  padding: 0.25rem 1.5rem 1.5rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nsso-private-carousel::-webkit-scrollbar {
+  display: none;
+}
+.nsso-private-carousel > * {
+  flex: 0 0 min(84%, 420px);
+  scroll-snap-align: start;
+}
+@media (min-width: 1024px) {
+  .nsso-private-carousel {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  .nsso-private-carousel > * {
+    flex-basis: 400px;
+  }
+}
+.nsso-private-swipe-hint {
+  margin: -1.25rem 0 1.25rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--nsso-private-muted, #B9B1A1);
 }

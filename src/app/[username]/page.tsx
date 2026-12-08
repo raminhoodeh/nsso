@@ -152,13 +152,12 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                             /* nsso Private hero: portrait and membership card side by side */
                             <div className="nsso-private-hero flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
                                 {profile?.profile_pic_url && (
-                                    <div data-private-portrait className="w-[168px] shrink-0">
-                                        <ProfileQRCodeToggle
-                                            profilePicUrl={profile.profile_pic_url}
-                                            username={username}
-                                            fullName={profile.full_name || 'Profile'}
-                                        />
-                                    </div>
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={profile.profile_pic_url}
+                                        alt={profile.full_name || username}
+                                        className="nsso-private-portrait h-36 w-36 shrink-0 rounded-full object-cover sm:h-40 sm:w-40"
+                                    />
                                 )}
                                 <PrivateMemberCard
                                     fullName={profile?.full_name || username}
@@ -352,7 +351,8 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                     projects.length > 0 && (
                         <section id="profile-projects" className={`${PROFILE_COLLECTION_SECTION_CLASS} scroll-mt-32`}>
                             <h2 className="nsso-profile-section-title text-3xl font-bold text-slate-950 mb-8 lg:mb-10">Projects</h2>
-                            <div className={PROFILE_COLLECTION_GRID_CLASS}>
+                            {isPrivate && projects.length > 1 && <p className="nsso-private-swipe-hint">{projects.length} projects · swipe to browse</p>}
+                            <div className={isPrivate ? 'nsso-private-carousel' : PROFILE_COLLECTION_GRID_CLASS}>
                                 {projects.map((project) => {
                                     const projectUrl = safeWebUrl(project.project_url)
                                     const Wrapper = projectUrl ? 'a' : 'div'
@@ -393,7 +393,8 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                     products.length > 0 && (
                         <section id="profile-products" className={`${PROFILE_COLLECTION_SECTION_CLASS} scroll-mt-32`}>
                             <h2 className="nsso-profile-section-title text-3xl font-bold text-slate-950 mb-8 lg:mb-10">Products & Services</h2>
-                            <div className={PROFILE_COLLECTION_GRID_CLASS}>
+                            {isPrivate && products.length > 1 && <p className="nsso-private-swipe-hint">{products.length} offers · swipe to browse</p>}
+                            <div className={isPrivate ? 'nsso-private-carousel' : PROFILE_COLLECTION_GRID_CLASS}>
                                 {products.map(product => {
                                     const checkout = productCheckoutVisibility(product)
                                     const ProductWrapper = product.sales_page_active && product.sales_page_published !== false ? Link : 'div'
