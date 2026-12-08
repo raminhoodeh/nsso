@@ -28,6 +28,8 @@ import {
 } from '@/components/profile/profileLayout'
 import MetaPixelConsent from '@/components/analytics/MetaPixelConsent'
 import PrivateMemberCard from '@/components/profile/PrivateMemberCard'
+import PrivateQuickLinks from '@/components/profile/PrivateQuickLinks'
+import { sortPrivateLinks } from '@/lib/private-links'
 import { privateProfileSerif } from '@/components/profile/privateProfileFont'
 import { getPrivateMembership } from '@/lib/private-membership'
 import { cookies } from 'next/headers'
@@ -76,6 +78,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
         notFound()
     }
     const { user, profile, links, contacts, experiences, qualifications, projects, products } = data
+    const privateLinks = isPrivate ? sortPrivateLinks(links, contacts, projects) : null
     const privateName = (profile?.full_name || 'Anonymous').trim()
     const privateNameSplit = privateName.lastIndexOf(' ')
     const privateNameLead = privateNameSplit > 0 ? privateName.slice(0, privateNameSplit + 1) : ''
@@ -211,8 +214,11 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                             )}
                         </div>
 
+                        {/* nsso Private: icon row and short link list (mobile) */}
+                        {privateLinks && <PrivateQuickLinks icons={privateLinks.icons} plain={privateLinks.plain} className="!mt-8 lg:hidden" />}
+
                         {/* Mobile Contact Details (Below Headline) */}
-                        {contacts.length > 0 && (
+                        {!isPrivate && contacts.length > 0 && (
                             <div className="block lg:hidden !mt-10 space-y-2">
                                 <GlassCard className="p-4 border-white/70">
                                     <div className="space-y-3">
@@ -234,7 +240,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                         )}
 
                         {/* Mobile Links Section */}
-                        {links.length > 0 && (
+                        {!isPrivate && links.length > 0 && (
                             <div className="space-y-3 block lg:hidden !mt-10">
 
                                 {links.map((link) => (
@@ -307,9 +313,11 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
                     {/* Right Column - Navigation & Contacts */}
                     <div className="space-y-6 hidden lg:block">
+                        {privateLinks && <PrivateQuickLinks icons={privateLinks.icons} plain={privateLinks.plain} />}
+
                         {/* Contact Details */}
                         {
-                            contacts.length > 0 && (
+                            !isPrivate && contacts.length > 0 && (
                                 <div className="space-y-2">
 
                                     {contacts.map(renderContactItem)}
@@ -319,7 +327,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
                         {/* Link Buttons */}
                         {
-                            links.length > 0 && (
+                            !isPrivate && links.length > 0 && (
                                 <div className="space-y-3">
 
                                     {links.map((link) => (
