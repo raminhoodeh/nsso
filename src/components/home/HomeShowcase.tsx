@@ -68,6 +68,14 @@ function PhoneScreen({ layer }: { layer: LayerKey }) {
             </div>
             <div className="nsso-phone-layer" data-for="home">
                 <p className="nsso-phone-bio">AI Product Manager in payments, embedded finance and applied AI. Teaches AI product online, and built a dream interpretation app.</p>
+                <div className="nsso-phone-member" aria-hidden="true">
+                    <div>
+                        <span className="nsso-phone-member-brand">nsso <i>MEMBER</i></span>
+                        <span className="nsso-phone-member-name">Ramin Hoodeh</span>
+                        <span className="nsso-phone-member-url">NSSO.ME/RAMIN</span>
+                    </div>
+                    <span className="nsso-phone-member-qr"><QrPattern /></span>
+                </div>
                 <p className="nsso-phone-label">PROJECTS</p>
                 <div className="nsso-phone-swipe">
                     {RAMIN.projects.map(project => (
@@ -262,36 +270,16 @@ function QrPattern() {
 }
 
 export function HomeCircle() {
-    const [flipped, setFlipped] = useState(false)
     return (
-        <section data-home-circle="true" aria-labelledby="home-circle-title" className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-            <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                <div className="text-center lg:text-left">
-                    <p className="nsso-eyebrow">MY NSSO</p>
-                    <h2 id="home-circle-title" className="nsso-display mt-3 text-[2.5rem] leading-[1.05] sm:text-6xl">Your circle, kept close.</h2>
-                    <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-[#B9B1A1] lg:mx-0 lg:text-lg">Meet someone worth remembering? Turn your card over, they scan it, and you both remember where and when you met. Search everyone on nsso by name, role or company.</p>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => setFlipped(value => !value)}
-                    aria-pressed={flipped}
-                    aria-label={flipped ? 'Turn the card back to the front' : 'Turn the card over to see its QR code'}
-                    className="nsso-flip mx-auto w-full max-w-[380px]"
-                    data-flipped={flipped || undefined}
-                >
-                    <span className="nsso-flip-inner">
-                        <span className="nsso-flip-face nsso-private-card">
-                            <span className="flex items-baseline gap-2"><span className="text-[19px] font-semibold text-[#F5EFE3]">nsso</span><span className="nsso-private-gold-text text-[10px] font-semibold tracking-[0.3em]">MEMBER</span></span>
-                            <span className="nsso-private-card-name block text-[28px] text-[#F5EFE3]">Ramin Hoodeh</span>
-                            <span className="nsso-flip-hint">Tap to turn over</span>
-                        </span>
-                        <span className="nsso-flip-face nsso-flip-back nsso-private-card">
-                            <span className="nsso-flip-qr"><QrPattern /></span>
-                            <span className="nsso-private-gold-text text-[10.5px] font-semibold tracking-[0.2em]">NSSO.ME/RAMIN</span>
-                        </span>
-                    </span>
-                </button>
-            </div>
+        <section data-home-circle="true" aria-labelledby="home-circle-title" className="mx-auto w-full max-w-3xl px-5 py-20 text-center sm:px-8 lg:py-28">
+            <p className="nsso-eyebrow">MY NSSO</p>
+            <h2 id="home-circle-title" className="nsso-display mt-3 text-[2.5rem] leading-[1.05] sm:text-6xl">Your circle, kept close.</h2>
+            <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-[#B9B1A1] lg:text-lg">Meet someone worth remembering? Show your card, they scan it, and you both remember where and when you met. Search everyone on nsso by name, role or company.</p>
+            <ul className="nsso-circle-points mt-8" aria-label="My nsso">
+                <li>Scan to connect</li>
+                <li>Search by role or company</li>
+                <li>Remember where you met</li>
+            </ul>
         </section>
     )
 }

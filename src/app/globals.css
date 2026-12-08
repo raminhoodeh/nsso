@@ -2161,3 +2161,24 @@ html[data-nsso-theme] main[data-profile-theme="private"] a[href^="/sign-up"][dat
 @media (min-width: 1024px) {
     .nsso-mint-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "card head" "card form"; }
 }
+
+/* Home: Ramin's member card now lives inside his mini profile */
+.nsso-phone-member {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px;
+    background: radial-gradient(120% 140% at 100% 0%, rgba(214,178,106,0.22), transparent 55%), linear-gradient(160deg, #1d1a15, #0b0a09);
+    border: 1px solid rgba(214,178,106,0.38);
+}
+.nsso-phone-member > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nsso-phone-member-brand { font-size: 8.5px; font-weight: 600; color: #F5EFE3; letter-spacing: -0.01em; }
+.nsso-phone-member-brand i { font-style: normal; margin-left: 4px; font-size: 6px; letter-spacing: 0.28em; color: #D6B26A; }
+.nsso-phone-member-name { font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif; font-size: 13px; color: #F5EFE3; line-height: 1.1; }
+.nsso-phone-member-url { font-size: 6px; font-weight: 600; letter-spacing: 0.18em; color: #D6B26A; }
+.nsso-phone-member-qr { flex: none; width: 34px; height: 34px; padding: 3px; border-radius: 5px; background: #F6F0E4; }
+.nsso-phone-member-qr svg { fill: #0b0a09; }
+.nsso-phone-member-qr .nsso-qr-gap { fill: #F6F0E4; }
+.nsso-circle-points { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nsso-circle-points li {
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; color: #E9DFC9;
+    border: 1px solid rgba(214,178,106,0.35); background: rgba(214,178,106,0.06);
+}
