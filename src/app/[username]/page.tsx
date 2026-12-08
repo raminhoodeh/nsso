@@ -1,4 +1,5 @@
 import { NativeGlassLens } from '@/components/ui/tahoe-glass/NativeGlassLens'
+import ProfileEventTracker from '@/components/profile/ProfileEventTracker'
 import { loadPublicProfile, loadPublicProfileMetadata, loadPublicProfileViewer } from '@/lib/public-profile'
 import { notFound } from 'next/navigation'
 import GlassCard from '@/components/profile/ProfileGlassCard'
@@ -118,6 +119,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             </div>
 
             {/* Logic Handlers */}
+            {!isOwner && <ProfileEventTracker profileUserId={user.id} />}
             <QRScanHandler key={`${viewer?.id ?? 'guest'}:${user.id}`} scannedUserId={user.id} currentUser={viewer} />
 
             {/* Profile Content */}
@@ -197,6 +199,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                                 {links.map((link) => (
                                     <SafeExternalLink
                                         key={link.id}
+                                        data-profile-link-id={link.id}
                                         href={link.link_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -282,6 +285,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                                     {links.map((link) => (
                                         <SafeExternalLink
                                             key={link.id}
+                                            data-profile-link-id={link.id}
                                             href={link.link_url}
                                             target="_blank"
                                             rel="noopener noreferrer"
