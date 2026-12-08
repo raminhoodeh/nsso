@@ -108,6 +108,9 @@ try{
   denied(await owner.client.from('my_nsso').update({connected_user_id:admin.id}).eq('user_id',owner.id))
  })
  await check('My nsso discovery requests need acceptance and search honours hidden members',async()=>{
+  // Reruns (--existing) start from a clean pair: remove any earlier connection or request.
+  ok(await other.client.from('my_nsso').delete().eq('user_id',other.id).eq('connected_user_id',admin.id));ok(await admin.client.from('my_nsso').delete().eq('user_id',admin.id).eq('connected_user_id',other.id))
+  ok(await other.client.rpc('respond_my_nsso',{p_user_id:admin.id,p_action:'withdraw'}))
   denied(await anon.rpc('search_nsso_people',{p_query:'synthetic'}));denied(await anon.rpc('request_my_nsso',{p_to_user_id:admin.id}))
   denied(await owner.client.rpc('search_nsso_people',{p_query:'a'}));denied(await other.client.rpc('request_my_nsso',{p_to_user_id:other.id}))
   denied(await other.client.from('my_nsso_requests').select('*'));denied(await other.client.from('my_nsso_requests').insert({from_user_id:admin.id,to_user_id:other.id}))
