@@ -18,7 +18,9 @@ function actualActionMarkup(file, attribute, value) {
     if (!markup) throw Error(`Missing actual action fixture: ${file} ${attribute}`)
     return markup
 }
-const homeCreateAction = actualActionMarkup('src/app/page.tsx', 'data-home-create-profile')
+// The redesigned homepage no longer uses a glass CTA, so this keeps the shared
+// glass anchor pattern (nested label, hover/press scale) covered as a fixture.
+const homeCreateAction = `<TahoeGlassSurface as="a" variant="button" href="/sign-up" tone="dark" semanticTint="light" semanticTintOpacity={0.25} data-home-create-profile="true" className="group flex min-h-12 items-center justify-center overflow-hidden px-8 py-4 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline-slate-950" contentClassName="flex flex-col items-center justify-center"><span className="text-center text-base font-semibold leading-normal text-slate-950">Create your nsso profile</span></TahoeGlassSurface>`
 const creatorBackAction = actualActionMarkup('src/components/products/SalesPageCreator.tsx', 'aria-label', 'Back to offering')
 let bundle, css
 const fixture = `
