@@ -16,6 +16,9 @@ const LAYERS = [
 ] as const
 type LayerKey = typeof LAYERS[number]['key']
 
+// Ramin's real profile (nsso.me/ramin) is the homepage example.
+const RAMIN_PHOTO = 'https://ymckairbwictbfsfpqzt.supabase.co/storage/v1/object/public/avatars/43b7d922-a559-4432-9eaa-89241fac64d1/avatar/c44c6153-1202-402f-be59-316f2f24e82f.jpg'
+
 function LayerIcon({ layer }: { layer: LayerKey }) {
     const paths: Record<LayerKey, ReactNode> = {
         home: <><path d="M4 11.5 12 5l8 6.5" /><path d="M6.5 10v9h11v-9" /></>,
@@ -31,31 +34,31 @@ function PhoneScreen({ layer }: { layer: LayerKey }) {
     return (
         <div className="nsso-phone-screen" data-layer={layer}>
             <div className="nsso-phone-top">
-                <span className="nsso-phone-avatar" />
+                <img className="nsso-phone-avatar object-cover" src={RAMIN_PHOTO} alt="" loading="lazy" decoding="async" />
                 <div className="min-w-0">
-                    <p className="nsso-phone-name">Alexandra Reyes</p>
-                    <p className="nsso-phone-sub">Founder · New York</p>
+                    <p className="nsso-phone-name">Ramin Hoodeh</p>
+                    <p className="nsso-phone-sub">AI Product Manager · Author</p>
                 </div>
             </div>
             <div className="nsso-phone-layer" data-for="home">
-                <div className="nsso-phone-card"><span className="nsso-phone-chip" /><span>Founding member</span><span>No. 007</span></div>
-                <p className="nsso-phone-bio">Investor in hospitality brands. Previously built two restaurant groups.</p>
+                <div className="nsso-phone-card"><span className="nsso-phone-chip" /><span>Co-founder</span><span>No. 001</span></div>
+                <p className="nsso-phone-bio">AI product in payments, embedded finance and applied AI. Teaches AI product online.</p>
             </div>
             <div className="nsso-phone-layer" data-for="links">
                 <div className="nsso-phone-icons">{Array.from({ length: 6 }, (_, i) => <span key={i} />)}</div>
-                <div className="nsso-phone-row">Reyes Capital <b>→</b></div>
-                <div className="nsso-phone-row">The Long Table <b>→</b></div>
+                <div className="nsso-phone-row">Dreamsea <b>→</b></div>
+                <div className="nsso-phone-row">The Proposition <b>→</b></div>
             </div>
             <div className="nsso-phone-layer" data-for="resume">
                 <div className="nsso-phone-swipe">
-                    <div><b>Founder</b><span>Reyes Capital</span><span>2019 to now</span></div>
-                    <div><b>Co-founder</b><span>Table Group</span><span>2012 to 2019</span></div>
+                    <div><b>AI Product Manager</b><span>Bayut</span><span>2026 to now</span></div>
+                    <div><b>MSc Env. Technology</b><span>Imperial College</span><span>2016 to 2017</span></div>
                 </div>
             </div>
             <div className="nsso-phone-layer" data-for="shop">
                 <div className="nsso-phone-swipe">
-                    <div><span className="nsso-phone-art" /><b>The Long Table</b><span className="nsso-phone-price">$48</span></div>
-                    <div><span className="nsso-phone-art" /><b>Private dinner</b><span className="nsso-phone-price">$2,500</span></div>
+                    <div><span className="nsso-phone-art" /><b>The Proposition</b><span className="nsso-phone-price">£11.99</span></div>
+                    <div><span className="nsso-phone-art" /><b>AI Product course</b><span className="nsso-phone-price">£14</span></div>
                 </div>
             </div>
             <div className="nsso-phone-layer" data-for="concierge">
@@ -66,7 +69,7 @@ function PhoneScreen({ layer }: { layer: LayerKey }) {
                     <span>Car collects you at 8:05</span>
                 </div>
             </div>
-            <span className="nsso-phone-url">NSSO.ME/ALEXANDRA</span>
+            <span className="nsso-phone-url">NSSO.ME/RAMIN</span>
         </div>
     )
 }
