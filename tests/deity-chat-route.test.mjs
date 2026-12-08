@@ -91,6 +91,8 @@ beforeEach(() => {
       if (mode === 'links_too_many') return Response.json(Array.from({ length: 501 }, () => row));
       return Response.json([row]);
     }
+    if (path.endsWith('/search_nsso_preview_knowledge') && mode === 'retrieval_error') return Response.json({code:'57014'}, {status:500});
+    if (path.endsWith('/search_nsso_preview_knowledge')) return Response.json([{ id: 'k1', content: 'Design books: Refactoring UI.', metadata: { source: 'BOOKS.csv', url: 'https://fixtures.example.test/books' }, similarity: 0.4 }]);
     if (path.endsWith('/intelligent_search_openai_v1') && mode === 'retrieval_error') return Response.json({code:'57014'}, {status:500});
     if (path.endsWith('/intelligent_search_openai_v1') && mode === 'fallback_error') return body.filter_files ? Response.json([]) : Response.json({code:'57014'}, {status:500});
     if (path.endsWith('/intelligent_search_openai_v1') && mode === 'empty_scoped' && body.filter_files) return Response.json([]);
@@ -153,7 +155,7 @@ const assertNoMutationOrRetry = () => {
   assert.equal(calls.filter(call => call.path.endsWith('/v1/responses')).length, 1);
   assert.equal(calls.filter(call => call.path.endsWith('/reserve_nsso_chat_budget')).length, 2);
   assert.equal(calls.filter(call => call.path.endsWith('/finish_nsso_chat_budget')).length, 1);
-  const allowedRpcs = ['reserve_nsso_chat_budget', 'finish_nsso_chat_budget', 'get_agent_context', 'intelligent_search_openai_v1'];
+  const allowedRpcs = ['reserve_nsso_chat_budget', 'finish_nsso_chat_budget', 'get_agent_context', 'intelligent_search_openai_v1', 'search_nsso_preview_knowledge'];
   assert.ok(calls.filter(call => call.path.includes('/rpc/')).every(call => allowedRpcs.some(name => call.path.endsWith('/' + name))), 'A proposed change must never invoke a profile mutation');
 };
 
@@ -419,7 +421,10 @@ test('an empty completion cannot silently look successful in the UI', async () =
 test('normal resource questions retain retrieval and authentic conversation turns', async () => {
   const response = await POST(request({ message: 'Recommend design books', history: [{ role: 'user', content: 'I design websites' }, { role: 'model', content: 'What would you like to learn?' }] }));
   assert.equal(response.status, 200); await response.text();
-  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 1);
+  const keyword = calls.filter(c => c.path.endsWith('/search_nsso_preview_knowledge'));
+  assert.equal(keyword.length, 1);
+  assert.equal(keyword[0].body.p_query, 'recommend or design or books');
+  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1') || c.path.endsWith('/v1/embeddings')).length, 0);
   assert.equal(calls.find(c => c.path.endsWith('/v1/responses')).body.input.length, 3);
   assert.equal(calls.some(c => c.path === '/books'), false, 'Corpus URLs must never trigger a server health fetch');
   assert.match(JSON.stringify(calls.find(c => c.path.endsWith('/v1/responses')).body.instructions), /NOT LIVE-VERIFIED/);
@@ -664,10 +669,11 @@ test('own-profile questions answer from the profile without a knowledge search',
   }
 });
 
-test('a failed broad search still answers, while explicit resource searches keep failing truthfully', async () => {
+test('uncategorised questions use keyword search and still answer if it fails', async () => {
   mode = 'retrieval_error';
   const response = await POST(request({ message: 'Tell me something surprising about attention spans' }));
   assert.equal(response.status, 200); await response.text();
-  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1')).length, 1);
+  assert.equal(calls.filter(c => c.path.endsWith('/search_nsso_preview_knowledge')).length, 1);
+  assert.equal(calls.filter(c => c.path.endsWith('/intelligent_search_openai_v1') || c.path.endsWith('/v1/embeddings')).length, 0);
   assert.equal(calls.filter(c => c.path.endsWith('/v1/responses')).length, 1);
 });

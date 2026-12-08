@@ -20,6 +20,12 @@ import { withRuntimeGuard } from '@/lib/server/runtime-route';
 import { isUuid } from '@/lib/profile-mutations';
 
 export const maxDuration = 90;
+const KEYWORD_STOPWORDS = new Set(['the','and','for','with','that','this','what','which','who','how','are','can','you','your','about','tell','give','show','some','any','into','from','have','has','was','were','will','would','could','should','please','me','my','our','i','a','an','to','of','in','on','is','it','be','do','or','not','just','like','want','need','get']);
+/** A bounded OR query for websearch_to_tsquery: up to six distinct, longest content words. */
+function keywordQuery(message: string): string {
+    const words = [...new Set(message.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) || [])].filter(w => !KEYWORD_STOPWORDS.has(w));
+    return words.sort((a, b) => b.length - a.length).slice(0, 6).join(' or ');
+}
 // "What's missing from my profile?", "help build my profile": answered from the user's own data.
 const OWN_PROFILE_REQUEST = /\b(?:my|our)\s+(?:nsso\s+)?(?:profile|page|cv|resum[eé])\b/i;
 const allowedToolNames = new Set(DEITY_TOOLS.map(tool => tool.name));
@@ -139,6 +145,7 @@ async function handlePOST(req: Request) {
         let filterFiles: string[] | null = null;
         let threshold = 0.4; // Default threshold
         let skipSearch = false; // Flag to skip RAG
+        let keywordOnly = false; // Unscoped questions use the indexed keyword search
 
         if (productQuestion) {
             // Similarity search over third-party resources cannot establish our product's identity.
@@ -156,11 +163,11 @@ async function handlePOST(req: Request) {
             skipSearch = true;
             console.log(`⚡ Skipping Knowledge Search (${isSystemFollowUp ? 'System Follow-Up' : 'Profile Intent'} Detected)`);
         } else {
-            // No category specified AND no clear profile intent - use GLOBAL SEARCH (Smart Fallback)
-            // By setting filterFiles to null, we search the ENTIRE database.
-            filterFiles = null;
-            threshold = 0.45;
-            console.log('🌍 No category/intent specified, using GLOBAL SEARCH filters.');
+            // No category and no clear profile intent. An unscoped vector search scans all
+            // ~29k vectors; without the ANN index (retired on the free tier) that takes ~18s,
+            // always misses the 5s dependency deadline and keeps the database busy.
+            // Use the indexed keyword search instead, and treat it as optional background.
+            keywordOnly = true;
         }
 
         // Fetch comprehensive user context for personalization
@@ -275,7 +282,19 @@ async function handlePOST(req: Request) {
         let documents: any[] = [];
 
         // ONLY perform search if not skipped
-        if (!skipSearch) {
+        if (!skipSearch && keywordOnly) {
+            phase = 'retrieval';
+            const terms = keywordQuery(message);
+            if (terms) {
+                try {
+                    const { data, error } = await supabase.rpc('search_nsso_preview_knowledge', { p_query: terms, p_files: null, p_limit: 5 });
+                    if (!error && Array.isArray(data)) documents = data;
+                    else console.warn('Deity keyword retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
+                } catch {
+                    console.warn('Deity keyword retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
+                }
+            }
+        } else if (!skipSearch) {
             console.log('Deity retrieval started', { requestId });
 
             // 1. Generate embedding for user query
@@ -299,31 +318,18 @@ async function handlePOST(req: Request) {
 
             // Primary Search
             phase = 'retrieval';
-            // A broad, uncategorised search only adds optional background. If it fails,
-            // answer from the user's own profile instead of failing the whole chat.
-            // Explicit resource/category searches still fail truthfully.
-            const optionalRetrieval = filterFiles === null && !resourceFiles && !detectedCategory;
-            let primaryResults: any[] | null = null;
-            let primaryError: unknown = null;
-            try {
-                ({ data: primaryResults, error: primaryError } = await supabase.rpc('intelligent_search_openai_v1', {
-                    query_embedding: embedding,
-                    query_text: message,
-                    profile_embedding: profileEmbedding,
-                    match_threshold: threshold,
-                    match_count: 8,
-                    filter_files: filterFiles,
-                    candidate_count: 50
-                }));
-            } catch (err) {
-                if (!optionalRetrieval) throw err;
-                primaryError = err;
-            }
+            const { data: primaryResults, error: primaryError } = await supabase.rpc('intelligent_search_openai_v1', {
+                query_embedding: embedding,
+                query_text: message,
+                profile_embedding: profileEmbedding,
+                match_threshold: threshold,
+                match_count: 8,
+                filter_files: filterFiles,
+                candidate_count: 50
+            });
 
             if (!primaryError && primaryResults) {
                 documents = primaryResults;
-            } else if (optionalRetrieval) {
-                console.warn('Deity optional retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
             } else {
                 console.error('Deity retrieval unavailable', { code: 'RETRIEVAL_UNAVAILABLE', requestId });
                 throw new TypeError('Knowledge retrieval unavailable');
