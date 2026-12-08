@@ -1,6 +1,6 @@
 
 import { createClient } from '@supabase/supabase-js';
-import { embedOpenAI, streamOpenAI, responseInputBound, isOpenAIAccountFailure } from '@/lib/deity/openai-provider';
+import { streamOpenAI, responseInputBound } from '@/lib/deity/openai-provider';
 import { ChatAllowanceError, allowanceResponse } from '@/lib/deity/chat-allowance';
 import { openChatBudget, CHAT_OUTPUT_TOKENS, type ChatBudget } from '@/lib/deity/chat-budget-server';
 import { readChatRequest } from '@/lib/deity/chat-request';
@@ -141,9 +141,8 @@ async function handlePOST(req: Request) {
             message.toLowerCase().includes('update')
         ) || OWN_PROFILE_REQUEST.test(message);
 
-        // Determine file filters and threshold based on category
+        // Determine file filters based on category
         let filterFiles: string[] | null = null;
-        let threshold = 0.4; // Default threshold
         let skipSearch = false; // Flag to skip RAG
         let keywordOnly = false; // Unscoped questions use the indexed keyword search
 
@@ -152,11 +151,9 @@ async function handlePOST(req: Request) {
             skipSearch = true;
         } else if (resourceFiles) {
             filterFiles = resourceFiles;
-            threshold = 0.3; // Calibrated against fresh OpenAI query embeddings.
         } else if (detectedCategory && CATEGORY_CONFIG[detectedCategory]) {
             // User specified a category or auto-detected knowledge topic - use its filters
             filterFiles = CATEGORY_CONFIG[detectedCategory].files;
-            threshold = CATEGORY_CONFIG[detectedCategory].threshold;
         } else if (isProfileIntent || isSystemFollowUp) {
             // User is explicitly managing profile (and not asking a question)
             // OR System follow-up message.
@@ -282,78 +279,29 @@ async function handlePOST(req: Request) {
         let documents: any[] = [];
 
         // ONLY perform search if not skipped
-        if (!skipSearch && keywordOnly) {
+        if (!skipSearch) {
+            // Every knowledge search uses the indexed keyword search. The vector search
+            // (intelligent_search_openai_v1) lost its ANN index on the free tier and takes
+            // ~18s, which always missed the deadline and made Deity fail. Retrieval is
+            // optional background: if it fails, Deity still answers.
             phase = 'retrieval';
             const terms = keywordQuery(message);
+            const keywordSearch = async (files: string[] | null) => {
+                try {
+                    const { data, error } = await supabase.rpc('search_nsso_preview_knowledge', { p_query: terms, p_files: files, p_limit: keywordOnly ? 5 : 8 });
+                    if (!error && Array.isArray(data)) return data;
+                } catch { /* reported below */ }
+                console.warn('Deity keyword retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
+                return null;
+            };
             if (terms) {
-                try {
-                    const { data, error } = await supabase.rpc('search_nsso_preview_knowledge', { p_query: terms, p_files: null, p_limit: 5 });
-                    if (!error && Array.isArray(data)) documents = data;
-                    else console.warn('Deity keyword retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
-                } catch {
-                    console.warn('Deity keyword retrieval unavailable; answering without the knowledge base', { code: 'RETRIEVAL_SKIPPED', requestId });
+                const scoped = await keywordSearch(filterFiles);
+                if (scoped) documents = scoped;
+                if (scoped && scoped.length === 0 && filterFiles && !resourceFiles) {
+                    const global = await keywordSearch(null);
+                    if (global) documents = global;
                 }
             }
-        } else if (!skipSearch) {
-            console.log('Deity retrieval started', { requestId });
-
-            // 1. Generate embedding for user query
-            phase = 'query_embedding';
-            budget.addEmbedding(message);
-            const embedding = await embedOpenAI(message, providerSignal(10_000));
-
-            // 1b. Generate embedding for user profile (for re-ranking)
-            let profileEmbedding = null;
-            if (userId && userContext && userContext.length > 50) {
-                try {
-                    phase = 'profile_embedding';
-                    const contextForEmbedding = userContext.substring(0, 1000);
-                    budget.addEmbedding(contextForEmbedding);
-                    profileEmbedding = await embedOpenAI(contextForEmbedding, providerSignal(10_000));
-                } catch (err) {
-                    if (isOpenAIAccountFailure(err)) throw err;
-                    console.error('Deity optional profile embedding unavailable', chatFailureDetails(err, 'profile_embedding', requestId));
-                }
-            }
-
-            // Primary Search
-            phase = 'retrieval';
-            const { data: primaryResults, error: primaryError } = await supabase.rpc('intelligent_search_openai_v1', {
-                query_embedding: embedding,
-                query_text: message,
-                profile_embedding: profileEmbedding,
-                match_threshold: threshold,
-                match_count: 8,
-                filter_files: filterFiles,
-                candidate_count: 50
-            });
-
-            if (!primaryError && primaryResults) {
-                documents = primaryResults;
-            } else {
-                console.error('Deity retrieval unavailable', { code: 'RETRIEVAL_UNAVAILABLE', requestId });
-                throw new TypeError('Knowledge retrieval unavailable');
-            }
-
-            // Soft-Filter Logic
-            if (!primaryError && !resourceFiles && detectedCategory && filterFiles && documents.length === 0) {
-                console.log(`⚠️ Soft-Filter Triggered. Switching to Global Search.`);
-                const { data: globalResults, error: globalError } = await supabase.rpc('intelligent_search_openai_v1', {
-                    query_embedding: embedding,
-                    query_text: message,
-                    profile_embedding: profileEmbedding,
-                    match_threshold: 0.45,
-                    match_count: 8,
-                    filter_files: null,
-                    candidate_count: 50
-                });
-
-                if (globalError) throw new TypeError('Knowledge retrieval unavailable');
-                if (globalResults?.length > 0) {
-                    documents = globalResults;
-                }
-            }
-
         }
 
         // 3. Select final documents (Intelligent Search already ranked them by relevance)
