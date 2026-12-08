@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { authCallbackUrl, authDestination } from '@/lib/auth-journey'
 import AuthPageShell from '@/components/auth/AuthPageShell'
+import EmailCodeForm from '@/components/auth/EmailCodeForm'
+import InAppBrowserNotice from '@/components/auth/InAppBrowserNotice'
 import GlassButton from '@/components/ui/GlassButton'
 import Input from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
@@ -34,6 +36,7 @@ function SignUpForm() {
     const [confirmPassword, setConfirmPassword] = useState('')
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [usePassword, setUsePassword] = useState(false)
     const nextPath = authDestination(new URLSearchParams(searchParams.toString()), 'https://nsso.me')
 
     const handleEmailSignUp = async (e: React.FormEvent) => {
@@ -83,6 +86,8 @@ function SignUpForm() {
     return (
         <AuthPageShell title="Create your nsso profile" description="Evolve your identity with the world.">
 
+                <InAppBrowserNotice />
+
                 {/* Reserved name indicator */}
                 {reservedName && (
                     <TahoeGlassSurface
@@ -125,8 +130,9 @@ function SignUpForm() {
                     <div className="flex-1 h-px bg-black/15" />
                 </div>
 
-                {/* Email Form */}
-                <form onSubmit={handleEmailSignUp} className="space-y-4">
+                {/* Email: a one-time code by default, password as a fallback */}
+                {!usePassword && <EmailCodeForm nextPath={nextPath} reservedName={reservedName} submitLabel="Email me a code to get started" />}
+                {usePassword && <form onSubmit={handleEmailSignUp} className="space-y-4">
                     <Input
                         type="email"
                         label="Email address"
@@ -175,7 +181,13 @@ function SignUpForm() {
                     >
                         {loading ? 'Creating account...' : 'Create Account'}
                     </GlassButton>
-                </form>
+                </form>}
+
+                <div className="text-center mt-4">
+                    <button type="button" onClick={() => { setUsePassword(!usePassword); setError('') }} className="text-slate-950/80 text-sm hover:text-slate-950 transition-colors">
+                        {usePassword ? 'Email me a code instead' : 'Create a password instead'}
+                    </button>
+                </div>
 
                 {/* Sign In Link */}
                 <div className="text-center mt-6 pt-6 border-t border-black/10">
