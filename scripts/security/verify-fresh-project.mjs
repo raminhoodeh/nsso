@@ -126,6 +126,8 @@ try{
   const hidden=await admin.client.rpc('set_nsso_discoverable',{p_discoverable:false})
   if(!hidden.error)assert.equal(ok(await owner.client.rpc('search_nsso_people',{p_query:me})).some(row=>row.user_id===admin.id),false)
   if(!hidden.error)ok(await admin.client.rpc('set_nsso_discoverable',{p_discoverable:true}))
+  // Leave the pair as found so earlier checks still see a single connection on --existing reruns.
+  ok(await other.client.from('my_nsso').delete().eq('user_id',other.id).eq('connected_user_id',admin.id));ok(await admin.client.from('my_nsso').delete().eq('user_id',admin.id).eq('connected_user_id',other.id))
  })
  await check('Storage cutover denies direct writes while validated replacement assets and legacy owner deletion work',async()=>{
   const jpeg=await sharp({create:{width:2,height:2,channels:3,background:'#224466'}}).jpeg().toBuffer(),key=randomUUID()+'.jpg'
