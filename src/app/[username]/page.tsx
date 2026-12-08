@@ -29,7 +29,7 @@ import {
 import MetaPixelConsent from '@/components/analytics/MetaPixelConsent'
 import PrivateMemberCard from '@/components/profile/PrivateMemberCard'
 import PrivateQuickLinks from '@/components/profile/PrivateQuickLinks'
-import { sortPrivateLinks } from '@/lib/private-links'
+import { simpleName, sortPrivateLinks } from '@/lib/private-links'
 import { privateProfileSerif } from '@/components/profile/privateProfileFont'
 import { getPrivateMembership } from '@/lib/private-membership'
 import { cookies } from 'next/headers'
@@ -362,7 +362,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                             {isPrivate && projects.length > 1 && <p className="nsso-private-swipe-hint">{projects.length} projects · swipe to browse</p>}
                             <div className={isPrivate ? 'nsso-private-carousel' : PROFILE_COLLECTION_GRID_CLASS}>
                                 {projects.map((project) => {
-                                    const projectUrl = safeWebUrl(project.project_url)
+                                    const projectUrl = safeWebUrl(project.project_url) ?? (privateLinks ? privateLinks.projectLinks[simpleName(project.project_name)] ?? null : null)
                                     const Wrapper = projectUrl ? 'a' : 'div'
                                     const wrapperProps = projectUrl ? {
                                         href: projectUrl,

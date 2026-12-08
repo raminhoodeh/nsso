@@ -24,10 +24,11 @@ test('socials become icons, project duplicates fold away, the rest stay listed',
         { id: 'c3', method: 'Other', custom_method_name: 'Pager', value: '123' },
     ]
     const projects = [{ project_name: 'Razin Flix', project_url: null }, { project_name: 'Film', project_url: 'https://example.com/film' }]
-    const { icons, plain } = sortPrivateLinks(links, contacts, projects)
+    const { icons, plain, projectLinks } = sortPrivateLinks(links, contacts, projects)
     assert.deepEqual(icons.map(icon => icon.kind), ['email', 'whatsapp', 'instagram', 'x', 'calendly'])
     assert.equal(icons[0].external, false)
     assert.equal(icons[1].href, 'https://wa.me/447000000000')
     assert.deepEqual(plain.map(link => link.name), ['My book', 'Second Insta'])
     assert.equal(plain[0].host, 'books.example.org')
+    assert.deepEqual(projectLinks, { razinflix: 'https://razinflix.com/' })
 })

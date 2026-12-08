@@ -52,7 +52,7 @@ function comparable(url: string): string {
     return `${hostOf(url)}${parsed.pathname.replace(/\/+$/, '')}`.toLowerCase()
 }
 
-function simpleName(value: string | null | undefined): string {
+export function simpleName(value: string | null | undefined): string {
     return (value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
@@ -60,6 +60,8 @@ export function sortPrivateLinks(links: LinkInput[], contacts: ContactInput[], p
     const icons: QuickIcon[] = []
     const plain: PlainLink[] = []
     const projectNames = new Set(projects.map(project => simpleName(project.project_name)).filter(Boolean))
+    /** Project name (simplified) -> link URL, for projects that have no URL of their own. */
+    const projectLinks: Record<string, string> = {}
     const projectUrls = new Set(projects.flatMap(project => {
         const url = safeWebUrl(project.project_url)
         return url ? [comparable(url)] : []
@@ -82,9 +84,14 @@ export function sortPrivateLinks(links: LinkInput[], contacts: ContactInput[], p
             icons.push({ kind: service.kind, label: service.label, href, external: true })
             continue
         }
-        if (projectUrls.has(comparable(href)) || projectNames.has(simpleName(link.link_name))) continue
+        if (projectUrls.has(comparable(href))) continue
+        const nameKey = simpleName(link.link_name)
+        if (nameKey && projectNames.has(nameKey)) {
+            projectLinks[nameKey] ??= href
+            continue
+        }
         plain.push({ id: String(link.id), name: link.link_name?.trim() || host, href, host })
     }
 
-    return { icons, plain }
+    return { icons, plain, projectLinks }
 }
