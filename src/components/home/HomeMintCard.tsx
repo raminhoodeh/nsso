@@ -95,14 +95,15 @@ export default function HomeMintCard() {
                         : 'Type your name to mint your card'
 
     return (
-        <section id="mint-your-card" data-home-mint="true" aria-labelledby={`${id}-title`} className={`nsso-mint mx-auto w-full max-w-5xl scroll-mt-24 px-5 py-16 sm:px-8 lg:py-24`}>
-            <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+        <section id="mint-your-card" data-home-mint="true" aria-labelledby={`${id}-title`} className={`nsso-mint mx-auto w-full max-w-5xl scroll-mt-24 px-5 pb-16 pt-8 sm:px-8 lg:pb-24 lg:pt-12`}>
+            <div aria-hidden="true" className="nsso-mint-divider mx-auto mb-16 lg:mb-20" />
+            <div className="nsso-mint-grid grid items-center gap-8 lg:gap-x-16 lg:gap-y-0">
                 <div
                     ref={stageRef}
                     onPointerMove={tilt}
                     onPointerLeave={settle}
                     onPointerUp={settle}
-                    className="nsso-mint-stage mx-auto w-full max-w-[420px]"
+                    className="nsso-mint-stage mx-auto w-full max-w-[420px] [grid-area:card]"
                 >
                     <div
                         role="img"
@@ -133,10 +134,12 @@ export default function HomeMintCard() {
                     </div>
                 </div>
 
-                <form onSubmit={makeItReal} className="mx-auto w-full max-w-md text-center lg:text-left" aria-label="Mint your card">
+                <div className="mx-auto w-full max-w-md self-end text-center [grid-area:head] lg:text-left">
                     <p className="nsso-private-gold-text text-[11px] font-semibold tracking-[0.32em]">MINT YOUR CARD</p>
                     <h2 id={`${id}-title`} className="nsso-mint-title mt-3 text-[2.4rem] leading-[1.05] text-[#F6F0E4] sm:text-5xl">Your name, in gold.</h2>
                     <p className="mt-4 text-base leading-relaxed text-[#B9B1A1]">Type it and watch your card appear. Tilt it in the light, then claim your nsso.me address before someone else does.</p>
+                </div>
+                <form onSubmit={makeItReal} className="mx-auto w-full max-w-md self-start text-center [grid-area:form] lg:text-left" aria-label="Mint your card">
                     <label htmlFor={`${id}-name`} className="sr-only">Your name</label>
                     <input
                         id={`${id}-name`}
@@ -148,7 +151,7 @@ export default function HomeMintCard() {
                         spellCheck={false}
                         placeholder="Your name"
                         aria-describedby={`${id}-status`}
-                        className="nsso-mint-input mt-7 w-full"
+                        className="nsso-mint-input w-full lg:mt-7"
                     />
                     <p id={`${id}-status`} role="status" aria-live="polite" data-state={status.kind} className="nsso-mint-status mt-3 min-h-5 text-sm">{statusText}</p>
                     <button type="submit" disabled={status.kind !== 'available'} className="nsso-mint-cta mt-5 w-full sm:w-auto">

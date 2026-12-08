@@ -32,6 +32,7 @@ import PrivateQuickLinks from '@/components/profile/PrivateQuickLinks'
 import { simpleName, sortPrivateLinks } from '@/lib/private-links'
 import { privateProfileSerif } from '@/components/profile/privateProfileFont'
 import { getPrivateMembership } from '@/lib/private-membership'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 import { cookies } from 'next/headers'
 import { META_PIXEL_CONSENT_COOKIE, parseMetaPixelConsent } from '@/lib/analytics/metaPixel'
 
@@ -63,7 +64,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function PublicProfilePage({ params, searchParams }: PageProps) {
     const { username } = await params
     const privateMembership = getPrivateMembership(username, { look: (await searchParams)?.look })
-    const isPrivate = privateMembership !== null
+    const isMember = privateMembership !== null
+    // The gold look gives every profile the premium layout. Only members get
+    // the numbered card, the verified mark and the "By invitation" line.
+    const isPrivate = isMember || NSSO_SITE_THEME === 'gold'
     const sectionLink = (href: string, label: string) => isPrivate
         ? <a key={href} href={href} className="nsso-private-pill">{label}</a>
         : <NativeGlassLens key={href} as="a" href={href} className={lightButtonClass}>{label}</NativeGlassLens>
@@ -185,7 +189,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                                     {privateNameLead}
                                     <span className="whitespace-nowrap">
                                         {privateNameLast}
-                                        <svg aria-label="Verified nsso Private member" role="img" viewBox="0 0 24 24" className="nsso-private-verified ml-3 inline-block h-6 w-6 align-middle lg:h-7 lg:w-7"><circle cx="12" cy="12" r="11" /><path d="M7 12.5l3.2 3.2L17 8.8" /></svg>
+                                        {isMember && <svg aria-label="Verified nsso Private member" role="img" viewBox="0 0 24 24" className="nsso-private-verified ml-3 inline-block h-6 w-6 align-middle lg:h-7 lg:w-7"><circle cx="12" cy="12" r="11" /><path d="M7 12.5l3.2 3.2L17 8.8" /></svg>}
                                     </span>
                                 </h1>
                             ) : (
@@ -477,7 +481,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                 {/* Footer */}
                 {/* Footer - Only for non-logged-in users */}
                 {/* Footer - Always visible */}
-                {isPrivate && (
+                {isMember && (
                     <div className="flex flex-col items-center gap-2 pt-8 text-center">
                         <span aria-hidden="true" className="nsso-private-rule block h-px w-24" />
                         <p className="nsso-private-gold-text text-[11px] font-semibold tracking-[0.32em]">NSSO PRIVATE · BY INVITATION</p>

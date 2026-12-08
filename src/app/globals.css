@@ -2123,3 +2123,41 @@ html[data-nsso-theme="gold"] [data-auth-card="true"] h1 {
 @media (min-width: 1024px) {
   .nsso-app-dock.lg\:hidden { display: none; }
 }
+/* Every profile (gold look): the photo becomes a gold-ringed portrait. */
+[data-profile-theme="private"] .preserve-3d > .backface-hidden.rounded-3xl:not([data-profile-qr-plate]) {
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 75%), 0 0 0 6px #0a0a09, 0 0 0 7px rgb(217 180 106 / 30%), 0 30px 60px -25px rgb(0 0 0 / 90%);
+}
+[data-profile-theme="private"] .preserve-3d > .backface-hidden.rounded-3xl:not([data-profile-qr-plate]) .nsso-crystal-reading {
+  border-color: rgb(217 180 106 / 50%);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+[data-profile-theme="private"] [data-profile-qr-plate="true"] {
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 75%);
+}
+/* "Create your nsso profile" on profiles: the gold call to action. */
+html[data-nsso-theme] main[data-profile-theme="private"] a[href^="/sign-up"][data-tahoe-glass-surface] > span[aria-hidden][data-supplied-glass-layer="coat"] {
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f) !important;
+}
+[data-profile-theme="private"] a[href^="/sign-up"],
+[data-profile-theme="private"] a[href^="/sign-up"] * {
+  color: #15120b !important;
+}
+[data-profile-theme="private"] a[href^="/sign-up"] > span.pointer-events-none:not([data-supplied-glass-layer]) {
+  display: none;
+}
+[data-profile-theme="private"] div:has(> div > .preserve-3d) {
+  border-radius: 999px !important;
+}
+
+/* Home: a quiet gold rule between the circle card and the mint card */
+.nsso-mint-divider {
+    width: min(220px, 50%);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(214, 178, 106, 0.55), transparent);
+}
+.nsso-mint-grid { grid-template-areas: "head" "card" "form"; }
+@media (min-width: 1024px) {
+    .nsso-mint-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "card head" "card form"; }
+}

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { build } from 'esbuild'
+import { skyThemePlugin } from './helpers/sky-theme-plugin.mjs'
 import { compile } from '@tailwindcss/node'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -60,7 +61,7 @@ test.beforeAll(async () => {
     })
     const compiler = await compile(readFileSync(root + 'src/app/globals.css', 'utf8'), { base: root + 'src/app', onDependency() {} })
     css = compiler.build(candidates) + '\nbody{margin:0;font-family:Arial;color:#020617}*{box-sizing:border-box}article,section{min-width:0}'
-    const result = await build({absWorkingDir:root,bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"test"','process.env.NEXT_PUBLIC_META_PIXEL_ID':'"1234567890"'},plugins:[{name:'read-only-disclosure-data',setup(builder){
+    const result = await build({absWorkingDir:root,bundle:true,write:false,platform:'browser',format:'iife',jsx:'automatic',define:{'process.env.NODE_ENV':'"test"','process.env.NEXT_PUBLIC_META_PIXEL_ID':'"1234567890"'},plugins:[skyThemePlugin,{name:'read-only-disclosure-data',setup(builder){
         builder.onResolve({filter:/^(?:next\/(?:navigation|headers|link)|@\/lib\/public-profile|@\/components\/(?:providers\/(?:UserProvider|ProfileProvider)|layout\/Header|profile\/(?:ProfileSaveStatus|privateProfileFont)|logic\/QRScanHandler|ui\/(?:Toast|CreateProfileButton|AddToMyNssoButton|ProfileQRCodeToggle)))$/},args=>({path:args.path,namespace:'fixture'}))
         builder.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'tsx',resolveDir:root,contents:
             path==='next/navigation'?'export const useRouter=()=>({push:path=>window.fixtureNavigation.push(path),prefetch(){}});export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);export const notFound=()=>{throw Error("Synthetic profile missing")};'
