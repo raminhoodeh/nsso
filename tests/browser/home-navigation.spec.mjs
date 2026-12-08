@@ -153,14 +153,18 @@ test('redesigned homepage renders every section without overflow at phone and de
   const widths = testInfo.project.name === 'desktop' ? [1440, 1024, 768] : [390, 320]
   for (const width of widths) {
     await page.setViewportSize({ width, height: 1000 })
-    for (const marker of ['data-home-hero', 'data-home-mint', 'data-home-layers', 'data-home-deity', 'data-home-circle', 'data-home-finale']) {
+    for (const marker of ['data-home-hero', 'data-home-layers', 'data-home-concierge', 'data-home-deity', 'data-home-circle', 'data-home-mint', 'data-home-finale']) {
       await expect(page.locator(`[${marker}]`)).toHaveCount(1)
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, `no sideways scroll at ${width}px`).toBeLessThanOrEqual(1)
   }
-  await page.getByRole('tab', { name: 'Shop' }).click()
-  await expect(page.getByRole('tab', { name: 'Shop' })).toHaveAttribute('aria-selected', 'true')
+  const tabs = page.getByRole('tab')
+  await expect(tabs).toHaveCount(5)
+  const tops = await tabs.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)))
+  expect(new Set(tops).size, 'all five tabs sit in one row').toBe(1)
+  await page.getByRole('tab', { name: 'Concierge' }).click()
+  await expect(page.getByRole('tab', { name: 'Concierge' })).toHaveAttribute('aria-selected', 'true')
   await page.getByRole('button', { name: /Turn the card over/ }).click()
   await expect(page.getByRole('button', { name: /Turn the card back/ })).toHaveAttribute('aria-pressed', 'true')
   expect(errors).toEqual([])

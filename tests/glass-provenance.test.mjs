@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const notices = readFileSync(path.join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8')
 // The homepage's contact line lives in its closing section (HomeShowcase).
-const homepage = readFileSync(path.join(root, 'src/app/page.tsx'), 'utf8') + readFileSync(path.join(root, 'src/components/home/HomeShowcase.tsx'), 'utf8')
+const homepage = readFileSync(path.join(root, 'src/app/page.tsx'), 'utf8') + readFileSync(path.join(root, 'src/components/home/HomeShowcase.tsx'), 'utf8') + readFileSync(path.join(root, 'src/components/home/HomeHero.tsx'), 'utf8')
 const checklist = readFileSync(path.join(root, 'docs/CHROME_GLASS_RELEASE.md'), 'utf8')
 const originalComponent = 'https://21st.dev/@jahed/components/apple-tahoe-liquid-glass-button'
 

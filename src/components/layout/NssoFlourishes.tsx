@@ -5,6 +5,8 @@ import { useEffect } from 'react'
 /** Gold controls that answer a tap with a small burst of light. */
 export const SPARKLE_TARGETS = [
     '.nsso-mint-cta',
+    '.nsso-layer-tab',
+    '.nsso-access-tile',
     '.nsso-private-cta',
     '.nsso-private-icon',
     '.nsso-app-dock-item',
@@ -15,6 +17,7 @@ export const SPARKLE_TARGETS = [
 export const REVEAL_TARGETS = [
     '[data-home-mint]',
     '[data-home-layers]',
+    '[data-home-concierge]',
     '[data-home-deity]',
     '[data-home-circle]',
     '[data-home-finale]',

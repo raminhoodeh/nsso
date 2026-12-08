@@ -18,9 +18,10 @@ test('a typed name becomes the nsso.me address it suggests', () => {
     assert.equal(slugFromName('a'.repeat(50)).length, 30)
 })
 
-test('home page shows Mint your card right after the hero and carries the name into sign-up', () => {
+test('home page closes with Mint your card and carries the name into sign-up', () => {
     const page = readFileSync(root + 'src/app/page.tsx', 'utf8')
-    assert.ok(page.indexOf('<HomeMintCard />') > page.indexOf('data-home-hero="true"'))
+    assert.ok(page.indexOf('<HomeMintCard />') > page.indexOf('<HomeCircle />'))
+    assert.ok(page.indexOf('<HomeMintCard />') < page.indexOf('<HomeFinale'))
     const card = readFileSync(root + 'src/components/home/HomeMintCard.tsx', 'utf8')
     assert.match(card, /\/api\/check-username\?username=/)
     assert.match(card, /\/sign-up\?name=/)

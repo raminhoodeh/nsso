@@ -8,12 +8,24 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 /* -------------------------------------------------------------------------- */
 
 const LAYERS = [
-    { key: 'home', label: 'Homepage', line: 'A home on the internet that looks like you made it on purpose.' },
-    { key: 'links', label: 'Link in bio', line: 'Every account, one tap away, as quiet gold icons.' },
+    { key: 'home', label: 'Home', line: 'A home on the internet that looks like you made it on purpose.' },
+    { key: 'links', label: 'Links', line: 'Every account, one tap away, as quiet gold icons.' },
     { key: 'resume', label: 'Résumé', line: 'Roles and qualifications you can swipe through, not scroll past.' },
     { key: 'shop', label: 'Shop', line: 'Sell your book, your time or your table, straight from your profile.' },
+    { key: 'concierge', label: 'Concierge', line: 'Ask for the table, the suite or the car. Deity and our concierge team handle the rest.' },
 ] as const
 type LayerKey = typeof LAYERS[number]['key']
+
+function LayerIcon({ layer }: { layer: LayerKey }) {
+    const paths: Record<LayerKey, ReactNode> = {
+        home: <><path d="M4 11.5 12 5l8 6.5" /><path d="M6.5 10v9h11v-9" /></>,
+        links: <><path d="M10 14a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.5 6.8" /><path d="M14 10a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.1-1.1" /></>,
+        resume: <><rect x="6" y="4" width="12" height="16" rx="2" /><path d="M9 9h6M9 12.5h6M9 16h3.5" /></>,
+        shop: <><path d="M6 8h12l-1 12H7L6 8Z" /><path d="M9.5 8a2.5 2.5 0 0 1 5 0" /></>,
+        concierge: <><path d="M4.5 17h15" /><path d="M6 17a6 6 0 0 1 12 0" /><path d="M12 9V7.5M10.5 7.5h3" /></>,
+    }
+    return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[layer]}</svg>
+}
 
 function PhoneScreen({ layer }: { layer: LayerKey }) {
     return (
@@ -46,6 +58,14 @@ function PhoneScreen({ layer }: { layer: LayerKey }) {
                     <div><span className="nsso-phone-art" /><b>Private dinner</b><span className="nsso-phone-price">$2,500</span></div>
                 </div>
             </div>
+            <div className="nsso-phone-layer" data-for="concierge">
+                <p className="nsso-phone-ask">Dinner for four tonight, somewhere quiet.</p>
+                <div className="nsso-phone-booked">
+                    <span className="nsso-phone-booked-tag">CONFIRMED</span>
+                    <b>Private room · 8:30 PM</b>
+                    <span>Car collects you at 8:05</span>
+                </div>
+            </div>
             <span className="nsso-phone-url">NSSO.ME/ALEXANDRA</span>
         </div>
     )
@@ -74,8 +94,8 @@ export function HomeLayers() {
                 <div className="text-center lg:text-left">
                     <p className="nsso-eyebrow">ONE LINK</p>
                     <h2 id="home-layers-title" className="nsso-display mt-3 text-[2.5rem] leading-[1.05] sm:text-6xl">Every side of you.</h2>
-                    <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-[#B9B1A1] lg:mx-0 lg:text-lg">Your homepage, link in bio, résumé and shop, in one beautiful profile at nsso.me/you.</p>
-                    <div role="tablist" aria-label="What your profile does" className="mt-8 flex flex-wrap justify-center gap-2 lg:justify-start">
+                    <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-[#B9B1A1] lg:mx-0 lg:text-lg">Your homepage, link in bio, résumé, shop and concierge, in one profile at nsso.me/you.</p>
+                    <div role="tablist" aria-label="What your profile does" className="nsso-layer-tabs mx-auto mt-8 lg:mx-0">
                         {LAYERS.map(layer => (
                             <button
                                 key={layer.key}
@@ -87,7 +107,8 @@ export function HomeLayers() {
                                 onClick={() => choose(layer.key)}
                                 className="nsso-layer-tab"
                             >
-                                {layer.label}
+                                <LayerIcon layer={layer.key} />
+                                <span>{layer.label}</span>
                             </button>
                         ))}
                     </div>
@@ -243,21 +264,55 @@ export function HomeCircle() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Closing call to action.                                                     */
+/* nsso Private teaser: what membership unlocks.                               */
+/* -------------------------------------------------------------------------- */
+
+const ACCESS = [
+    { key: 'dining', title: 'Restaurants', line: 'The table everyone wants, tonight.', icon: <><path d="M7 3v7a2 2 0 0 0 2 2v9" /><path d="M11 3v7a2 2 0 0 1-2 2" /><path d="M9 3v5" /><path d="M16.5 21V3c-1.9 1.3-3 3.6-3 6.5V13h3" /></> },
+    { key: 'hotels', title: 'Hotels', line: 'Suites, upgrades and late checkouts, quietly arranged.', icon: <><path d="M3 18V8" /><path d="M3 14h18v4" /><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="1.6" /></> },
+    { key: 'cars', title: 'Cars', line: 'Chauffeurs and supercars, waiting at the door.', icon: <><path d="M4 15.5V13l2-4.5h12l2 4.5v2.5" /><path d="M3.5 15.5h17v2.5h-17z" /><circle cx="7.5" cy="18.5" r="1.5" /><circle cx="16.5" cy="18.5" r="1.5" /><path d="M6.5 12.5h11" /></> },
+    { key: 'events', title: 'Events', line: 'Front row, backstage and the room after.', icon: <><path d="M4 8.5a2 2 0 0 0 0 4V17h16v-4.5a2 2 0 0 0 0-4V7H4z" /><path d="M14 7v10" strokeDasharray="1.6 2" /></> },
+]
+
+export function HomeConcierge() {
+    return (
+        <section data-home-concierge="true" aria-labelledby="home-concierge-title" className="relative mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+            <div className="text-center">
+                <p className="nsso-eyebrow">NSSO PRIVATE</p>
+                <h2 id="home-concierge-title" className="nsso-display mt-3 text-[2.5rem] leading-[1.05] sm:text-6xl">Doors, quietly opened.</h2>
+                <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#B9B1A1] lg:text-lg">Ask Deity for the reservation. Our concierge team makes it happen. Members only.</p>
+            </div>
+            <ul className="nsso-access-grid mt-12">
+                {ACCESS.map(item => (
+                    <li key={item.key} className="nsso-access-tile" data-access={item.key}>
+                        <span className="nsso-access-lock">MEMBERS</span>
+                        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="nsso-access-icon">{item.icon}</svg>
+                        <h3 className="nsso-display mt-6 text-[1.65rem] leading-none">{item.title}</h3>
+                        <p className="mt-2 text-[13.5px] leading-snug text-[#B9B1A1]">{item.line}</p>
+                    </li>
+                ))}
+            </ul>
+            <div className="mt-10 flex flex-col items-center gap-3">
+                <a href="#mint-your-card" data-home-waitlist="true" className="nsso-ghost-cta inline-flex items-center justify-center">Join the founding waitlist</a>
+                <p className="text-[12px] tracking-[0.08em] text-[#8F8778]">Opening to founding members in 2027.</p>
+            </div>
+        </section>
+    )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Closing footer. Mint your card above it is the last call to action.         */
 /* -------------------------------------------------------------------------- */
 
 export function HomeFinale({ signedIn }: { signedIn: boolean }) {
     return (
-        <section data-home-finale="true" aria-labelledby="home-finale-title" className="mx-auto w-full max-w-4xl px-5 pb-10 pt-16 text-center sm:px-8 lg:pt-24">
+        <section data-home-finale="true" aria-label="nsso" className="mx-auto w-full max-w-4xl px-5 pb-10 pt-6 text-center sm:px-8">
             <div className="nsso-finale-rule mx-auto" aria-hidden="true" />
-            <h2 id="home-finale-title" className="nsso-display mt-10 text-[2.6rem] leading-[1.05] sm:text-6xl">Claim your name<br />before someone else does.</h2>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href={signedIn ? '/dashboard' : '#mint-your-card'} data-home-create-profile="true" className="nsso-mint-cta inline-flex items-center justify-center">
-                    {signedIn ? 'Open my nsso' : 'Mint your card'}
-                </a>
-                <Link href="/ramin" className="nsso-ghost-cta inline-flex items-center justify-center">See a real profile</Link>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link href={signedIn ? '/dashboard' : '/sign-in'} className="nsso-ghost-cta inline-flex items-center justify-center">{signedIn ? 'Open my nsso' : 'Members sign in'}</Link>
+                <Link href="/ramin" className="nsso-ghost-cta inline-flex items-center justify-center">See a member</Link>
             </div>
-            <footer data-home-contact="true" className="mt-20 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-[#8F8778]">
+            <footer data-home-contact="true" className="mt-14 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-[#8F8778]">
                 <span>© {new Date().getFullYear()} nsso</span>
                 <span aria-hidden="true">·</span>
                 <a href="https://www.instagram.com/ramin.nsso" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center hover:text-[#D9B46A]">Instagram</a>
