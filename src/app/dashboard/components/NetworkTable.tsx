@@ -30,7 +30,8 @@ export default function NetworkTable({ connections, onUpdateConnection, onOpenNo
 
     const filteredConnections = connections.filter(conn => {
         const query = searchQuery.trim().toLowerCase()
-        return [conn.fullName, conn.username, conn.location].some(value => value?.toLowerCase().includes(query))
+        // Job titles and companies live in each person's headline; notes are your own.
+        return [conn.fullName, conn.username, conn.headline, conn.location, conn.notes].some(value => value?.toLowerCase().includes(query))
     }).sort((a, b) => {
         const value = (row: MyNssoConnection) => sortField === 'date'
             ? new Date(row.dateMet).getTime() || 0
@@ -63,7 +64,7 @@ export default function NetworkTable({ connections, onUpdateConnection, onOpenNo
             <div className="relative flex-1">
                 <Search aria-hidden="true" size={18} className="pointer-events-none absolute left-3 top-1/2 z-30 -translate-y-1/2 text-slate-900" />
                 <TahoeGlassField label="Search connections" visuallyHideLabel tone="dark" surfaceClassName="min-h-11 py-2.5 pl-10 pr-4">
-                    <input type="search" placeholder="Search people or meeting locations" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} className="text-base text-slate-950 placeholder:text-slate-900" />
+                    <input type="search" placeholder="Search by name, job, company or place" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} className="text-base text-slate-950 placeholder:text-slate-900" />
                 </TahoeGlassField>
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 md:w-[320px]">
@@ -92,7 +93,7 @@ export default function NetworkTable({ connections, onUpdateConnection, onOpenNo
                             <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/15 font-semibold text-slate-950 ring-1 ring-slate-500/20">
                                 {conn.profilePicUrl ? <img src={conn.profilePicUrl} alt="" className="h-full w-full object-cover" /> : conn.fullName.slice(0, 2).toUpperCase()}
                             </span>
-                            <span className="min-w-0"><span className="block break-words font-semibold text-slate-950">{conn.fullName}</span><span className="block break-all text-sm text-slate-900">nsso.me/{conn.username}</span></span>
+                            <span className="min-w-0"><span className="block break-words font-semibold text-slate-950">{conn.fullName}</span>{conn.headline && <span className="block break-words text-sm text-slate-950">{conn.headline}</span>}<span className="block break-all text-sm text-slate-900">nsso.me/{conn.username}</span></span>
                         </Link>
                         <div className="min-w-0">
                             <p className="mb-1 text-xs font-semibold text-slate-900 md:sr-only">Meeting location</p>
