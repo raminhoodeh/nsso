@@ -71,6 +71,15 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 }
+/* overflow-x: hidden on both html and body makes body its own scroll box. On
+   iPhone that box can capture a swipe and leave the page stuck until the next
+   touch. clip hides sideways overflow without creating a scroll box. */
+@supports (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
 
 html {
   background: #000000;
