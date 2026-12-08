@@ -84,3 +84,19 @@ export function routeSuppressesGlobalTahoeSurfaces(pathname: string): boolean {
     (route) => normalized === route,
   );
 }
+
+/**
+ * The signed-in app dock (Home, Discover, Deity, My nsso, Me) shows on every
+ * page except sign-in flows and route-owned scenes that bring their own
+ * navigation. The dashboard keeps its desktop sidebar, so the dock is
+ * phone-only there (handled by the dock's own classes).
+ */
+export function routeShowsAppDock(pathname: string): boolean {
+  const normalized = normalizedPathname(pathname);
+  if (routeSuppressesAuthenticatedNavigation(normalized)) return false;
+  if (ROUTE_OWNED_TAHOE_SCENES.some((route) => normalized === route)) return false;
+  if (normalized === "/dreamsea" || normalized.startsWith("/dreamsea/")) return false;
+  return ![
+    "/sign-in", "/sign-up", "/reset-password", "/set-password", "/auth",
+  ].some((route) => normalized === route || normalized.startsWith(`${route}/`));
+}

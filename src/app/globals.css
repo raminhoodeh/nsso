@@ -780,3 +780,107 @@ body:has([data-profile-theme="private"]) {
   padding-block: 0.4rem;
   font-size: 14px;
 }
+
+/* Signed-in app dock: Home, Discover, Deity, My nsso, Me on every page. */
+.nsso-app-dock {
+  position: fixed;
+  z-index: 4900;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  width: min(420px, calc(100vw - 24px));
+  height: 64px;
+  padding: 0 6px;
+  border-radius: 24px;
+  color: rgb(255 255 255 / 72%);
+  background: linear-gradient(160deg, rgb(28 28 30 / 94%), rgb(10 10 11 / 96%));
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 18px 44px -12px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+.nsso-app-dock-item {
+  display: flex;
+  min-width: 0;
+  height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 18px;
+  color: inherit;
+  outline: none;
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.nsso-app-dock-item:hover {
+  color: #fff;
+}
+.nsso-app-dock-item:active {
+  transform: scale(0.96);
+}
+.nsso-app-dock-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--nsso-dock-accent, #fff);
+}
+.nsso-app-dock-item[data-active] {
+  color: var(--nsso-dock-accent, #fff);
+  background: rgb(255 255 255 / 9%);
+}
+.nsso-app-dock-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.nsso-app-dock-deity img {
+  box-shadow: 0 0 0 1.5px var(--nsso-dock-accent, rgb(255 255 255 / 70%));
+  height: 26px;
+  width: 26px;
+}
+/* Desktop: dock sits bottom-left so the Deity launcher keeps bottom-right. */
+@media (min-width: 768px) {
+  .nsso-app-dock {
+    left: 24px;
+    bottom: 24px;
+    transform: none;
+    width: 400px;
+  }
+}
+/* Gold accent on nsso Private profiles. */
+body:has([data-profile-theme="private"]) .nsso-app-dock {
+  --nsso-dock-accent: #D9B46A;
+  border-color: rgb(217 180 106 / 26%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-app-dock-item { transition: none; }
+  .nsso-app-dock-item:active { transform: none; }
+}
+body:has([data-app-dock]) {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+.nsso-app-dock-item svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+body:has([data-app-dock]) main[data-profile-page="public"] {
+  padding-bottom: 2.5rem;
+}
+/* Keep the floating save notice above the app dock on phones. */
+@media (max-width: 1023px) {
+  body:has([data-app-dock]) [data-profile-save-status].fixed {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+/* Private: product price reads as a gold tag. */
+[data-profile-theme="private"] #profile-products h3 + *,
+[data-profile-theme="private"] #profile-products h3 + * * {
+  color: var(--nsso-private-gold, #D9B46A) !important;
+  font-weight: 600;
+}
