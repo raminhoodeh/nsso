@@ -138,7 +138,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
 
             {/* Profile Content */}
             <div className={`${PROFILE_PAGE_CONTAINER_CLASS} space-y-12 lg:space-y-20`}>
-                <nav id="profile-sections" aria-label="Profile sections" className="!mb-8 flex scroll-mt-32 flex-wrap justify-center gap-2 lg:!mb-10 lg:justify-start">
+                <nav id="profile-sections" aria-label="Profile sections" className={isPrivate ? 'nsso-private-sectionbar !mb-8 lg:!mb-10' : '!mb-8 flex scroll-mt-32 flex-wrap justify-center gap-2 lg:!mb-10 lg:justify-start'}>
                     {sectionLink('#profile-about', 'About')}
                     {experiences.length > 0 && sectionLink('#profile-experience', 'Experience')}
                     {qualifications.length > 0 && sectionLink('#profile-qualifications', 'Qualifications')}
@@ -265,7 +265,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
                         )}
 
                         <ProfileTimelineDisclosureGroup key={JSON.stringify([user.id, experiences.map(item => item.id), qualifications.map(item => item.id)])}>
-                        <div className="grid grid-cols-1 items-stretch md:grid-cols-2 gap-10 !mt-10">
+                        <div className={isPrivate ? 'nsso-private-carousel nsso-private-timeline !mt-10' : 'grid grid-cols-1 items-stretch md:grid-cols-2 gap-10 !mt-10'}>
                             {/* Experience Section */}
                             {experiences.length > 0 && (
                                 <GlassCard className="p-6 h-full">

@@ -723,3 +723,60 @@ body {
   width: 18px;
   height: 18px;
 }
+
+/* nsso Private: section buttons pinned under the top bar as one swipeable row. */
+[data-profile-theme="private"] .nsso-private-sectionbar {
+  position: sticky;
+  top: calc(88px + env(safe-area-inset-top));
+  z-index: 40;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -1.5rem;
+  padding: 0.625rem 1.5rem;
+  background: linear-gradient(180deg, rgb(8 8 7 / 92%), rgb(8 8 7 / 78%));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(217 180 106 / 14%);
+}
+[data-profile-theme="private"] .nsso-private-sectionbar::-webkit-scrollbar {
+  display: none;
+}
+[data-profile-theme="private"] .nsso-private-sectionbar > * {
+  flex: none;
+}
+@media (min-width: 1024px) {
+  [data-profile-theme="private"] .nsso-private-sectionbar {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+/* Experience + Qualifications: one swipe row on phones, side by side from tablet up. */
+@media (min-width: 768px) {
+  .nsso-private-timeline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+.nsso-private-timeline > * {
+  height: auto;
+}
+[data-profile-theme="private"] [id^="profile-"] {
+  scroll-margin-top: calc(164px + env(safe-area-inset-top));
+}
+/* overflow-x: hidden on html/body turns them into scroll boxes, which stops
+   position: sticky working. clip hides sideways overflow the same way without that. */
+html:has([data-profile-theme="private"]),
+body:has([data-profile-theme="private"]) {
+  overflow-x: clip;
+}
+[data-profile-theme="private"] .nsso-private-sectionbar .nsso-private-pill {
+  padding-block: 0.4rem;
+  font-size: 14px;
+}
