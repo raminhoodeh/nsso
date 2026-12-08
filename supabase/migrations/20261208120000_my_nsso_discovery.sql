@@ -2,7 +2,8 @@
 -- job title or company (headline), send a connection request, and accept or
 -- decline incoming requests. Accepting creates the same mutual my_nsso rows as
 -- an in-person QR scan. Members can hide themselves from search.
-
+BEGIN;
+SET LOCAL lock_timeout='5s';
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS discoverable boolean NOT NULL DEFAULT true;
 
 CREATE TABLE public.my_nsso_requests (
@@ -144,3 +145,5 @@ REVOKE ALL ON FUNCTION public.search_nsso_people(text, integer), public.request_
     public.my_nsso_inbox(), public.set_nsso_discoverable(boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.search_nsso_people(text, integer), public.request_my_nsso(uuid), public.respond_my_nsso(uuid, text),
     public.my_nsso_inbox(), public.set_nsso_discoverable(boolean) TO authenticated;
+NOTIFY pgrst,'reload schema';
+COMMIT;
