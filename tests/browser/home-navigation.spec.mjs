@@ -165,8 +165,9 @@ test('redesigned homepage renders every section without overflow at phone and de
   expect(new Set(tops).size, 'all five tabs sit in one row').toBe(1)
   await page.getByRole('tab', { name: 'Concierge' }).click()
   await expect(page.getByRole('tab', { name: 'Concierge' })).toHaveAttribute('aria-selected', 'true')
-  await page.getByRole('button', { name: /Turn the card over/ }).click()
-  await expect(page.getByRole('button', { name: /Turn the card back/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('tab', { name: 'Home' }).click()
+  await expect(page.locator('.nsso-phone-member')).toBeVisible()
+  await expect(page.locator('[data-home-circle] .nsso-flip')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
