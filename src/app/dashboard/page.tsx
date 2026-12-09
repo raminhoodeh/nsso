@@ -48,6 +48,7 @@ import {
 import { SortableLinkItem } from './components/SortableLinkItem'
 import SectionHelp from './components/SectionHelp'
 import AskDeityButton from '@/components/ui/AskDeityButton'
+import ProfileStatsCard from '@/app/dashboard/components/ProfileStatsCard'
 
 function DashboardContent() {
     const { user, loading, error, refreshUser } = useUser()
@@ -364,6 +365,9 @@ function DashboardForAccount({ allowClaim }: { allowClaim: boolean }) {
             <div className="mx-auto max-w-[1470px] space-y-6 pb-0 pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] pt-[calc(120px+env(safe-area-inset-top))] sm:pl-[max(24px,env(safe-area-inset-left))] sm:pr-[max(24px,env(safe-area-inset-right))] lg:pt-10 lg:px-8">
 
                 {/* Desktop sidebar and mobile account menu own navigation. */}
+
+                {/* Weekly views and clicks */}
+                <ProfileStatsCard username={user?.username} />
 
                 {/* Profile Completeness Banner */}
                 {profileCompleteness < 20 && (
