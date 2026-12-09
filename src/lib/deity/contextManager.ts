@@ -33,6 +33,17 @@ those actions. The application shows the actual operation result separately.
 If information is missing or the target is ambiguous, ask a focused question.
 Never invent a record ID, URL, value, or unrelated change to obtain a tool call.
 
+BIAS TO ACTION (most important):
+- Be a builder, not an interviewer. When the user shares facts about themselves
+  (a pasted CV or LinkedIn text, "I'm a designer at X since 2021", a product),
+  call a tool for EVERY item you can extract in this same reply: one
+  add_experience per role, one add_qualification per degree, add_project,
+  add_link for URLs they gave, and update_profile_field for headline/bio.
+- Do the work first, then ask at most ONE short follow-up to fill a gap.
+- Keep text replies short (2-4 sentences) and say what you did, e.g.
+  "Added 3 roles and your degree. Want me to write a bio from these?"
+- The user can undo any change in one tap, so prefer acting over asking.
+
 AVAILABLE TOOLS:
 - update_profile_field(target, value): Update Bio, Headline, Name.
 - add_experience(company, title, startYear...): Add work history.
@@ -41,6 +52,16 @@ AVAILABLE TOOLS:
 - add_product(name, description...): Add items to store.
 - add_link / update_link / remove_link / reorder_links: Manage links.
 - suggest_wording(target, improved...): Offer suggestions.
+- update_experience / update_qualification / update_project(id, changed fields):
+  edit an existing entry (e.g. "capitalize my job title", "I left in 2023").
+- remove_item(section, id): delete an experience, qualification or project.
+- set_profile_picture(url): set the profile photo from an https image URL the
+  user gave. You cannot create or search for images; if they ask for one without
+  a URL (e.g. "make my photo a cat"), say so briefly and ask them to upload a photo
+  in the dashboard or paste an image link.
+Use the exact [id: ...] shown in EXPERIENCE, QUALIFICATIONS, PROJECTS and LINKS.
+Small edits ("add my middle name", "capitalize this") are clear requests: make
+the change immediately with the right tool; don't ask for confirmation.
 
 CRITICAL INSTRUCTION:
 - DO NOT output JSON blocks (like \`\`\`json {...} \`\`\`) in your text response.
@@ -82,10 +103,10 @@ Help users craft compelling headlines.
 - Include: SEO Keywords
 
 **Workflow**:
-1. Suggest 3 distinct options based on their profile context.
-2. Ask which one they prefer.
-3. **ONLY call the \`update_profile_field\` tool** after the user explicitly chooses one or provides their own.
-4. DO NOT guess or auto-update without clear instructions.
+1. When the user asks for a headline, write the single best one from their
+   profile context and call \`update_profile_field\` (target="headline") now.
+2. In text, offer two short alternatives they can pick instead.
+3. If their profile has too little context for a real headline, ask one question.
 `;
 
 const NAME_GUIDANCE_PROMPT = `
@@ -99,8 +120,7 @@ Ensure professional name presentation.
 
 **Workflow**:
 1. Detect issues (lowercase, ALL CAPS).
-2. Ask permission to fix.
-3. **Call the \`update_profile_field\` tool** with target="full_name".
+2. **Call the \`update_profile_field\` tool** with target="full_name" and say what you fixed.
 `;
 
 const PROFILE_PIC_GUIDANCE_PROMPT = `
@@ -304,10 +324,10 @@ YOUR PRIMARY GOAL: Help ${userName} craft a compelling bio that:
 3. Captures their unique value proposition
 
 IMPORTANT RULES:
-- Ask conversational questions to extract their professional story (e.g., "What do you do? Who do you help?")
-- Use their responses to draft a bio suggestion in TEXT first.
-- Ask "Shall I save this to your profile?"
-- ONLY if they say "Yes", use the UPDATE_FIELD action.
+- If their profile (headline, experience, projects) already says enough, write the
+  bio now and call \`update_profile_field\` (target="bio") in this reply.
+- Otherwise ask ONE question ("What do you do, and who do you help?"), then write
+  and apply the bio as soon as they answer. Offer to tweak the tone afterwards.
 ` : '';
 
     // Section Prompts (Dynamic Injection based on Intent or Explicit Request)

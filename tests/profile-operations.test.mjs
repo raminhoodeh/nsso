@@ -171,3 +171,18 @@ test('status and Undo remain actor-scoped and accept no supplied compensation or
     assert.deepEqual(rpcCalls.at(-1),{name:'undo_profile_operation',args:{p_operation_id:operationId,p_original_operation_id:originalOperationId,p_expected_revision:1}});
     assert.equal((await undo(request({version:1,operationId,originalOperationId,expectedRevision:1,before:{bio:'forged'}}))).status,422);
 });
+
+test('Deity edit, remove and photo tools map to owned-row changes and reject malformed input', async () => {
+    const { normalizeToolCall: normalize } = await import('../src/lib/deity/actionParser.ts')
+    const id = '11111111-2222-4333-8444-555555555555'
+    assert.deepEqual(normalize('update_experience', { id, title: 'Senior Designer' }).change, { kind: 'experience.patch', id, patch: { job_title: 'Senior Designer' } })
+    assert.deepEqual(normalize('update_qualification', { id, institution: 'University of Leeds', year: 2019 }).change, { kind: 'qualification.patch', id, patch: { institution: 'University of Leeds', end_year: 2019 } })
+    assert.deepEqual(normalize('update_project', { id, project_description: 'Rebuilt checkout' }).change, { kind: 'project.patch', id, patch: { description: 'Rebuilt checkout' } })
+    assert.deepEqual(normalize('remove_item', { section: 'qualification', id }).change, { kind: 'qualification.remove', id })
+    assert.deepEqual(normalize('add_qualification', { institution: 'MIT', degree: 'BSc Physics' }).change, { kind: 'qualification.add', values: { institution: 'MIT', qualification_name: 'BSc Physics', start_year: null, end_year: null } })
+    assert.deepEqual(normalize('set_profile_picture', { url: 'https://example.test/cat.png' }).change, { kind: 'profile.patch', patch: { profile_pic_url: 'https://example.test/cat.png' } })
+    assert.equal(normalize('set_profile_picture', { url: 'http://example.test/cat.png' }), null)
+    assert.equal(normalize('update_experience', { id }), null)
+    assert.equal(normalize('remove_item', { section: 'link', id }), null)
+    assert.equal(normalize('update_experience', { id, title: 'x', salary: 1 }), null)
+})

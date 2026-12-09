@@ -149,8 +149,22 @@ function AccountChatInterface({ isFullScreen, onMaximize, onMinimize, onClose, i
     const { user, loading } = useUser();
     const userId = user?.id;
     const username = user?.username;
-    const { applyOperation, undo, canUndo, revision, refreshProfile, getRevision, links } = useProfile();
+    const { applyOperation, undo, canUndo, revision, refreshProfile, getRevision, links, profileCompleteness } = useProfile();
     const { showToast } = useToast();
+    // Live build: Deity applies its changes as they arrive and each stays one tap
+    // from Undo. Chosen in this browser only, never from the legacy saved flag.
+    const [liveBuild, setLiveBuild] = useState(true);
+    const liveBuildRef = useRef(liveBuild);
+    useEffect(() => { liveBuildRef.current = liveBuild; }, [liveBuild]);
+    // Celebrate progress milestones so building a profile feels like levelling up.
+    const lastStrength = useRef<number | null>(null);
+    useEffect(() => {
+        const previous = lastStrength.current;
+        lastStrength.current = profileCompleteness;
+        if (previous === null || profileCompleteness <= previous) return;
+        const milestone = [100, 75, 50, 25].find(level => previous < level && profileCompleteness >= level);
+        if (milestone) showToast(milestone === 100 ? 'Profile complete! You’re ready to share it 🎉' : `Profile strength ${milestone}% — keep going!`, 'success');
+    }, [profileCompleteness, showToast]);
     const [messages, setMessages] = useState<Message[]>([]);
     const supabase = useMemo(() => createClient(), []);
 
@@ -483,6 +497,9 @@ Check out some of the areas I can help you with below.`;
         }
     }, [applyOperation, showToast]);
 
+    const applyProposalsRef = useRef(applyProposals);
+    useEffect(() => { applyProposalsRef.current = applyProposals; }, [applyProposals]);
+
     const handleApplyAction = useCallback(async (messageId: string, action: Proposal) => {
         if (action.status === 'conflict') {
             await refreshProfile();
@@ -561,14 +578,20 @@ Check out some of the areas I can help you with below.`;
                 setMessages(previous => previous.map(item => item.id === botMessageId ? {...item,content:message + '\n\nThat proposed change could not be read. Please ask me to try again.',responseError:true} : item));
                 return;
             }
-            // Every model change requires explicit review, including accounts
-            // with a legacy fast-mode preference saved before its removal.
+            // Review mode keeps every change as a proposal. Live build applies them
+            // one by one on the latest revision; each stays individually undoable.
             const proposals: Proposal[] = parsed.map(action => ({...action,operationId:crypto.randomUUID(),expectedRevision:requestRevision,status:'proposed'}));
             setMessages(previous => previous.map(item => item.id === botMessageId ? {...item,content:message,actions:proposals} : item));
+            if (liveBuildRef.current) {
+                for (const proposal of proposals) {
+                    if (!alive.current || controller.signal.aborted) break;
+                    await applyProposalsRef.current(botMessageId,[{...proposal,expectedRevision:getRevision()}]);
+                }
+            }
         } catch {
             if (alive.current && !controller.signal.aborted) setMessages(previous => [...previous,{id:crypto.randomUUID(),role:'model',content:'Deity could not finish that response. Please try again.',timestamp:Date.now(),responseError:true}]);
         } finally { if (alive.current && activeRequest.current === controller) setIsLoading(false); }
-    },[revision,messages,supabase,userId,activeCategory]);
+    },[revision,messages,supabase,userId,activeCategory,getRevision]);
 
     const handleCategoryClick = useCallback((category: string) => {
         setActiveCategory(category); // Set context for future messages
@@ -684,6 +707,20 @@ Check out some of the areas I can help you with below.`;
                         </LightIconButton>
                     )}
 
+                    {userId && (
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={liveBuild}
+                            onClick={() => setLiveBuild(on => !on)}
+                            title={liveBuild ? 'Deity applies changes as it goes. Undo anytime.' : 'Deity suggests changes for you to apply.'}
+                            className={`${LIGHT_PANEL.focus} inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${liveBuild ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-slate-300 bg-[#f7f8fa] text-slate-800'}`}
+                        >
+                            <span aria-hidden className={`h-2 w-2 rounded-full ${liveBuild ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                            {liveBuild ? 'Live build' : 'Review mode'}
+                        </button>
+                    )}
+
                     {canUndo && (
                         <LightIconButton
                             type="button"
@@ -700,6 +737,17 @@ Check out some of the areas I can help you with below.`;
                     )}
                 </div>
             </header>
+            {userId && (
+                <div className="shrink-0 border-b border-slate-500/10 bg-[#eef0f4] px-3 py-1.5" aria-label={`Profile strength ${profileCompleteness}%`}>
+                    <div className="flex items-center justify-between text-[11px] font-medium text-slate-700">
+                        <span>Profile strength</span>
+                        <span>{profileCompleteness >= 100 ? 'Complete ✨' : `${profileCompleteness}%`}</span>
+                    </div>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-300/50">
+                        <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-[width] duration-700 ease-out motion-reduce:transition-none" style={{ width: `${Math.min(100, Math.max(0, profileCompleteness))}%` }} />
+                    </div>
+                </div>
+            )}
 
             <div
                 role="log"

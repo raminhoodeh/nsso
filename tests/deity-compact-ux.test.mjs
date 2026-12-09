@@ -4,12 +4,14 @@ import test from 'node:test'
 
 const source = readFileSync(new URL('../src/components/agent/AgentChatInterface.tsx', import.meta.url), 'utf8')
 
-test('Deity removes the fast-mode switch and never reads a stale preference to auto-apply', () => {
+test('Deity never reads the legacy saved fast-mode flag; live build is a visible per-session switch', () => {
     assert.doesNotMatch(source, /\b(?:fastMode|setFastMode|fastModeRef|toggleFastMode)\b/)
     assert.match(source, /onClick=\{\(\) => \{void handleApplyAction\(msg\.id,action\)\}\}/)
     assert.match(source, /operationId:crypto\.randomUUID\(\),expectedRevision:requestRevision,status:'proposed'/)
+    assert.match(source, /role="switch"[\s\S]*?aria-checked=\{liveBuild\}/)
     const receive = source.slice(source.indexOf('const handleSendMessage'), source.indexOf('const handleCategoryClick'))
-    assert.doesNotMatch(receive, /applyProposals\(/)
+    // Live build applies each proposal on the latest revision, only while the switch is on.
+    assert.match(receive, /if \(liveBuildRef\.current\) \{[\s\S]*?applyProposalsRef\.current\(botMessageId,\[\{\.\.\.proposal,expectedRevision:getRevision\(\)\}\]\)/)
 })
 
 test('Deity uses stable short guidance and keeps the actual mobile writing font at sixteen pixels', () => {

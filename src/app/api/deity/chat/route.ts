@@ -173,6 +173,8 @@ async function handlePOST(req: Request) {
         let userName = "User";
         let userId: string | null = null;
         let profileCompleteness = 0;
+        // IDs of the caller's own rows; edit/remove proposals must name one of these.
+        const ownedRowIds = new Set<string>();
         let needsBioHelp = false;
         let contextData: any = null;
         let seoContext = '';
@@ -218,6 +220,21 @@ async function handlePOST(req: Request) {
                         // still useful when the user asks to repair their link.
                         // Never write these fallbacks or relax mutation rules.
                         contextData = { ...fetchedContext, links: ownedLinks.map(link => ({ id: link.id, link_name: link.link_name ?? '', link_url: link.link_url ?? '' })) };
+                        ownedLinks.forEach(link => ownedRowIds.add(link.id));
+                        // The legacy RPC omits row IDs for these sections too. Read the
+                        // caller's own rows so Deity can edit or remove them; if this
+                        // read fails, Deity can still add rows but not edit existing ones.
+                        const ownedSections = await Promise.all([
+                            supabase.from('experiences').select('id,user_id,job_title,company_name,start_year,end_year').eq('user_id', userId).limit(200),
+                            supabase.from('qualifications').select('id,user_id,qualification_name,institution,start_year,end_year').eq('user_id', userId).limit(200),
+                            supabase.from('projects').select('id,user_id,project_name,description,contribution').eq('user_id', userId).limit(200),
+                        ]);
+                        const [experiences, qualifications, projects] = ownedSections.map(({ data, error }) =>
+                            !error && Array.isArray(data) && data.every(row => row && row.user_id === userId && isUuid(row.id)) ? data : null);
+                        if (experiences) contextData.experiences = experiences;
+                        if (qualifications) contextData.qualifications = qualifications;
+                        if (projects) contextData.projects = projects;
+                        for (const rows of [experiences, qualifications, projects]) rows?.forEach(row => ownedRowIds.add(row.id));
 
                         // Calculate profile completeness
                         profileCompleteness = calculateProfileCompleteness(contextData);
@@ -251,10 +268,10 @@ async function handlePOST(req: Request) {
                         }
 
                         // Shortened Context Building to save lines
-                        if (contextData.experiences?.length > 0) ctx.push(`\nEXPERIENCE:\n` + contextData.experiences.map((e: any) => `- ${e.job_title} at ${e.company_name} (${e.start_year} - ${e.end_year || 'Present'})`).join('\n'));
-                        if (contextData.projects?.length > 0) ctx.push(`\nPROJECTS:\n` + contextData.projects.map((p: any) => `- ${p.project_name}: ${p.description}`).join('\n'));
+                        if (contextData.experiences?.length > 0) ctx.push(`\nEXPERIENCE:\n` + contextData.experiences.map((e: any) => `- ${e.id ? `[id: ${e.id}] ` : ''}${e.job_title} at ${e.company_name} (${e.start_year} - ${e.end_year || 'Present'})`).join('\n'));
+                        if (contextData.projects?.length > 0) ctx.push(`\nPROJECTS:\n` + contextData.projects.map((p: any) => `- ${p.id ? `[id: ${p.id}] ` : ''}${p.project_name}: ${p.description}`).join('\n'));
                         if (contextData.products?.length > 0) ctx.push(`\nPRODUCTS:\n` + contextData.products.map((p: any) => `- ${p.name}: ${p.description}`).join('\n'));
-                        if (contextData.qualifications?.length > 0) ctx.push(`\nQUALIFICATIONS:\n` + contextData.qualifications.map((q: any) => `- ${q.qualification_name} from ${q.institution}`).join('\n'));
+                        if (contextData.qualifications?.length > 0) ctx.push(`\nQUALIFICATIONS:\n` + contextData.qualifications.map((q: any) => `- ${q.id ? `[id: ${q.id}] ` : ''}${q.qualification_name} from ${q.institution}`).join('\n'));
                         if (contextData.links?.length > 0) ctx.push(`\nLINKS (use only these owned IDs for edits):\n` + contextData.links.map((l: any) => `- [id: ${l.id}] ${l.link_name}: ${l.link_url}`).join('\n'));
                         if (contextData.contacts?.length > 0) ctx.push(`\nCONTACTS:\n` + contextData.contacts.map((c: any) => `- ${c.method}: ${c.value}`).join('\n'));
 
@@ -413,7 +430,9 @@ async function handlePOST(req: Request) {
                         calls.forEach(call => {
                             console.log('Deity tool call received', { requestId });
 
-                            const proposal = userId && !disableTools ? normalizeToolCall(call.name, call.args) : null;
+                            const normalized = userId && !disableTools ? normalizeToolCall(call.name, call.args) : null;
+                            const targetId = normalized && 'id' in normalized.change ? normalized.change.id : null;
+                            const proposal = normalized && (targetId === null || ownedRowIds.has(targetId)) ? normalized : null;
                             if (proposal && collectedActions.length < 20) collectedActions.push(proposal);
                             else {
                                 rejectedProposalCount++;

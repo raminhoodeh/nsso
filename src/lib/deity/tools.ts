@@ -55,15 +55,16 @@ export const DEITY_TOOLS: FunctionDeclaration[] = [
     },
     {
         name: "add_qualification",
-        description: "Add an education or certification entry.",
+        description: "Add an education or certification entry (university, school, course, certificate). Years are optional.",
         parameters: {
             type: "object",
             properties: {
                 institution: { type: "string", description: "University, School, or Issuing Body" },
                 degree: { type: "string", description: "Degree name or Certification title" },
-                year: { type: "number", description: "Year of completion/graduation" }
+                startYear: { type: ["number", "null"], description: "Start year (YYYY), if known" },
+                year: { type: ["number", "null"], description: "Year of completion/graduation, if known" }
             },
-            required: ["institution", "degree", "year"]
+            required: ["institution", "degree"]
         }
     },
     {
@@ -129,6 +130,67 @@ export const DEITY_TOOLS: FunctionDeclaration[] = [
                 }
             },
             required: ["order"]
+        }
+    },
+    {
+        name: "set_profile_picture",
+        description: "Set the profile photo to an image URL the user supplied (https). Never invent a URL.",
+        parameters: {
+            type: "object",
+            properties: { url: { type: "string", description: "https URL of the image" } },
+            required: ["url"]
+        }
+    },
+    {
+        name: "update_experience",
+        description: "Edit one of the user's existing experience entries. Use the exact id from EXPERIENCE and supply only the fields that change.",
+        parameters: {
+            type: "object",
+            properties: {
+                id: { type: "string", description: "UUID from EXPERIENCE" },
+                company: { type: ["string", "null"] }, title: { type: ["string", "null"] },
+                startYear: { type: ["number", "null"] }, endYear: { type: ["number", "null"], description: "null means current" },
+                description: { type: ["string", "null"] }
+            },
+            required: ["id"]
+        }
+    },
+    {
+        name: "update_qualification",
+        description: "Edit one of the user's existing qualification entries. Use the exact id from QUALIFICATIONS and supply only the fields that change.",
+        parameters: {
+            type: "object",
+            properties: {
+                id: { type: "string", description: "UUID from QUALIFICATIONS" },
+                institution: { type: ["string", "null"] }, degree: { type: ["string", "null"] },
+                startYear: { type: ["number", "null"] }, year: { type: ["number", "null"], description: "Completion year" }
+            },
+            required: ["id"]
+        }
+    },
+    {
+        name: "update_project",
+        description: "Edit one of the user's existing projects. Use the exact id from PROJECTS and supply only the fields that change.",
+        parameters: {
+            type: "object",
+            properties: {
+                id: { type: "string", description: "UUID from PROJECTS" },
+                project_name: { type: ["string", "null"] }, project_description: { type: ["string", "null"] },
+                project_url: { type: ["string", "null"] }
+            },
+            required: ["id"]
+        }
+    },
+    {
+        name: "remove_item",
+        description: "Remove one of the user's existing experience, qualification or project entries by its exact id.",
+        parameters: {
+            type: "object",
+            properties: {
+                section: { type: "string", enum: ["experience", "qualification", "project"] },
+                id: { type: "string", description: "UUID from EXPERIENCE, QUALIFICATIONS or PROJECTS" }
+            },
+            required: ["section", "id"]
         }
     },
     {
