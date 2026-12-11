@@ -8,7 +8,7 @@ import NSSOTahoeGlassEnvironment from "@/components/providers/NSSOTahoeGlassEnvi
 
 import ReferralTracker from "@/components/ReferralTracker";
 export const metadata: Metadata = {
-  title: "nsso - Future-Proof Yourself",
+  title: "nsso · One name. Every door.",
   description: "The most beautiful way to present yourself online. Unify your personal and professional identity.",
   keywords: ["personal website", "portfolio", "link in bio", "personal branding", "digital identity"],
   authors: [{ name: "nsso" }],
@@ -29,6 +29,8 @@ export const viewport: Viewport = {
   themeColor: "#000000",
 };
 
+import { NSSO_SITE_THEME } from "@/lib/site-theme";
+import { privateProfileSerif } from "@/components/profile/privateProfileFont";
 import AuthenticatedLayoutWrapper from "@/components/layout/AuthenticatedLayoutWrapper";
 import GlobalTahoeSurfaceBoundary from "@/components/layout/GlobalTahoeSurfaceBoundary";
 
@@ -38,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-nsso-theme={NSSO_SITE_THEME} className={privateProfileSerif.variable} suppressHydrationWarning>
       <body className="antialiased min-h-screen" suppressHydrationWarning>
         {/* UI State Provider */}
         <UIProvider>

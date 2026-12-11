@@ -71,6 +71,15 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 }
+/* overflow-x: hidden on both html and body makes body its own scroll box. On
+   iPhone that box can capture a swipe and leave the page stuck until the next
+   touch. clip hides sideways overflow without creating a scroll box. */
+@supports (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
 
 html {
   background: #000000;
@@ -343,4 +352,1833 @@ body {
     font-size: 48px;
     line-height: 60px;
   }
+}
+
+/* ============================================
+   nsso Private: black and gold member profile
+   ============================================ */
+[data-profile-theme="private"] {
+  --nsso-private-ink: #F5EFE3;
+  --nsso-private-muted: #B9B1A1;
+  --nsso-private-gold: #D9B46A;
+  --nsso-private-gold-deep: #A9853F;
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgb(217 180 106 / 10%), transparent 60%),
+    #050505;
+  color: var(--nsso-private-ink);
+  color-scheme: dark;
+}
+[data-profile-theme="private"] .text-slate-950,
+[data-profile-theme="private"] .hover\:text-slate-950:hover {
+  color: var(--nsso-private-ink);
+}
+[data-profile-theme="private"] h2.text-slate-950,
+[data-profile-theme="private"] section > h2 {
+  color: var(--nsso-private-gold);
+}
+[data-profile-theme="private"] .border-slate-400\/50 {
+  border-color: rgb(217 180 106 / 35%);
+}
+[data-profile-theme="private"] .bg-slate-500\/60 {
+  background-color: var(--nsso-private-gold);
+}
+[data-profile-theme="private"] .nsso-crystal-panel {
+  color-scheme: dark;
+}
+[data-profile-theme="private"] .nsso-crystal-panel::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(145deg, rgb(24 22 19 / 96%), rgb(10 10 9 / 97%)) !important;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 28%);
+}
+[data-profile-theme="private"] .nsso-crystal-panel.hover\:bg-white\/25:hover {
+  background-color: transparent;
+}
+[data-profile-theme="private"] .focus-visible\:outline-slate-950:focus-visible {
+  outline-color: var(--nsso-private-gold);
+}
+
+.nsso-private-card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(217 180 106 / 22%), transparent 55%),
+    linear-gradient(135deg, #1b1916 0%, #0b0b0a 48%, #1d1a15 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(217 180 106 / 38%),
+    0 24px 60px -20px rgb(0 0 0 / 80%);
+}
+.nsso-private-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 236 190 / 9%) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: nsso-private-sheen 9s ease-in-out infinite;
+}
+.nsso-private-gold-text {
+  color: var(--nsso-private-gold, #D9B46A);
+  background: linear-gradient(90deg, #f2d898, #c99a4b 55%, #f0d491);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nsso-private-chip {
+  background: linear-gradient(135deg, #f0d491, #a9853f 60%, #e2c27c);
+  opacity: 0.9;
+}
+@keyframes nsso-private-sheen {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-private-card::before { animation: none; }
+}
+@media (forced-colors: active) {
+  .nsso-private-gold-text { -webkit-text-fill-color: currentColor; background: none; }
+}
+
+/* nsso Private: display type, pills and details */
+[data-profile-theme="private"] .nsso-private-name,
+[data-profile-theme="private"] .nsso-profile-section-title,
+.nsso-private-card-name {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+[data-profile-theme="private"] .nsso-profile-section-title {
+  font-size: 2.5rem;
+}
+[data-profile-theme="private"] h2.text-sm {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+}
+[data-profile-theme="private"] h1 + p.text-slate-950 {
+  color: var(--nsso-private-muted);
+}
+.nsso-private-verified {
+  fill: none;
+  stroke: var(--nsso-private-gold, #D9B46A);
+  stroke-width: 1.5;
+}
+.nsso-private-pill {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--nsso-private-ink, #F5EFE3);
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 35%);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.nsso-private-pill:hover {
+  background: rgb(217 180 106 / 14%);
+}
+.nsso-private-pill:focus-visible {
+  outline: 2px solid var(--nsso-private-gold, #D9B46A);
+  outline-offset: 2px;
+}
+[data-profile-theme="private"] .nsso-profile-arrow {
+  color: var(--nsso-private-gold);
+}
+.nsso-private-rule {
+  background: linear-gradient(90deg, transparent, var(--nsso-private-gold, #D9B46A), transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-private-pill { transition: none; }
+}
+[data-profile-theme="private"] #profile-projects h3,
+[data-profile-theme="private"] #profile-products h3 {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+}
+[data-profile-theme="private"] #profile-projects .tracking-widest {
+  color: var(--nsso-private-gold);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+}
+
+/* nsso Private: premium details */
+[data-profile-theme="private"] {
+  position: relative;
+  isolation: isolate;
+}
+/* Quiet vignette and a faint gold horizon behind the page. */
+[data-profile-theme="private"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 420px at 85% 110%, rgb(217 180 106 / 6%), transparent 70%),
+    radial-gradient(140% 100% at 50% 0%, transparent 55%, rgb(0 0 0 / 55%) 100%);
+}
+[data-profile-theme="private"] ::selection {
+  background: rgb(217 180 106 / 35%);
+  color: #fff;
+}
+/* Portrait: a true circle with a fine gold ring. */
+.nsso-private-portrait {
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 75%), 0 0 0 6px #050505, 0 0 0 7px rgb(217 180 106 / 25%), 0 24px 50px -20px rgb(0 0 0 / 90%);
+}
+/* The card lifts gently on hover, like turning it in the light. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nsso-private-card {
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 600ms ease;
+  }
+  .nsso-private-card:hover {
+    transform: perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-4px);
+    box-shadow: inset 0 0 0 1px rgb(217 180 106 / 55%), 0 36px 80px -24px rgb(0 0 0 / 90%), 0 0 40px -10px rgb(217 180 106 / 25%);
+  }
+}
+/* A slow, staggered entrance for the hero. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-profile-theme="private"] .nsso-private-hero,
+  [data-profile-theme="private"] .nsso-private-name,
+  [data-profile-theme="private"] h1 + p,
+  [data-profile-theme="private"] .nsso-private-rule {
+    animation: nsso-private-rise 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  [data-profile-theme="private"] .nsso-private-name { animation-delay: 120ms; }
+  [data-profile-theme="private"] h1 + p { animation-delay: 220ms; }
+  [data-profile-theme="private"] .nsso-private-rule { animation-delay: 320ms; }
+}
+@keyframes nsso-private-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+/* Gold call to action. The shared glass shell forces a transparent
+   background, so the gold is painted on a layer beneath the label. */
+[data-profile-theme="private"] .nsso-private-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0 !important;
+  letter-spacing: 0.04em;
+}
+[data-profile-theme="private"] .nsso-private-cta > :not([data-light-button-content]) {
+  display: none !important;
+}
+[data-profile-theme="private"] .nsso-private-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #f2d898, #c99a4b 55%, #e9cc86);
+  box-shadow: 0 10px 30px -12px rgb(217 180 106 / 60%);
+}
+[data-profile-theme="private"] .nsso-private-cta [data-light-button-content],
+[data-profile-theme="private"] .nsso-private-cta [data-light-button-content] * {
+  color: #120f0a !important;
+  text-shadow: none !important;
+}
+[data-profile-theme="private"] .nsso-private-cta:focus-visible {
+  outline: 2px solid #F5EFE3;
+  outline-offset: 3px;
+}
+/* Section titles carry a small gold rule, like a printed menu. */
+[data-profile-theme="private"] .nsso-profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+[data-profile-theme="private"] .nsso-profile-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  max-width: 220px;
+  background: linear-gradient(90deg, rgb(217 180 106 / 55%), transparent);
+}
+/* Cards and link rows warm up on hover. */
+[data-profile-theme="private"] a .nsso-crystal-panel,
+[data-profile-theme="private"] .nsso-crystal-panel {
+  transition: box-shadow 300ms ease, transform 300ms ease;
+}
+[data-profile-theme="private"] a:hover .nsso-crystal-panel::after {
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 60%), 0 0 30px -12px rgb(217 180 106 / 40%);
+}
+[data-profile-theme="private"] a:hover .nsso-profile-arrow {
+  transform: translateX(3px);
+}
+[data-profile-theme="private"] .nsso-profile-arrow {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+/* Generous reading measure for the bio. */
+[data-profile-theme="private"] .whitespace-pre-wrap {
+  line-height: 1.75;
+}
+
+/* Dark top bar on member profiles, in place of the sky-blue glass. */
+[data-profile-theme="private"] {
+  --nsso-sky-glass-coating: linear-gradient(180deg, rgb(12 11 10 / 92%), rgb(8 8 7 / 88%));
+}
+[data-profile-theme="private"] .nsso-topbar-glass {
+  background: rgb(8 8 7 / 82%);
+  box-shadow: inset 0 -1px 0 rgb(217 180 106 / 22%);
+}
+[data-profile-theme="private"] .nsso-topbar-glass::after {
+  background: linear-gradient(180deg, rgb(12 11 10 / 92%), rgb(8 8 7 / 88%)) !important;
+}
+
+/* Swipeable rows for projects and products, instead of a long stack. */
+.nsso-private-carousel {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.5rem;
+  margin-inline: -1.5rem;
+  padding: 0.25rem 1.5rem 1.5rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nsso-private-carousel::-webkit-scrollbar {
+  display: none;
+}
+.nsso-private-carousel > * {
+  flex: 0 0 min(84%, 420px);
+  scroll-snap-align: start;
+}
+@media (min-width: 1024px) {
+  .nsso-private-carousel {
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+  .nsso-private-carousel > * {
+    flex-basis: 400px;
+  }
+}
+.nsso-private-swipe-hint {
+  margin: -1.25rem 0 1.25rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--nsso-private-muted, #B9B1A1);
+}
+
+/* nsso Private: icon row for contacts and socials, compact link list. */
+.nsso-private-icon {
+  display: inline-flex;
+  height: 48px;
+  width: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--nsso-private-ink, #F5EFE3);
+  background: linear-gradient(145deg, rgb(28 26 22), rgb(12 12 11));
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 35%);
+  transition: color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+.nsso-private-icon:hover {
+  color: var(--nsso-private-gold, #D9B46A);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 75%), 0 0 24px -8px rgb(217 180 106 / 45%);
+  transform: translateY(-1px);
+}
+.nsso-private-icon:focus-visible,
+.nsso-private-linkrow:focus-visible {
+  outline: 2px solid var(--nsso-private-gold, #D9B46A);
+  outline-offset: 3px;
+}
+.nsso-private-linklist {
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgb(24 22 19 / 96%), rgb(10 10 9 / 97%));
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 28%);
+}
+.nsso-private-linklist > li + li {
+  border-top: 1px solid rgb(217 180 106 / 14%);
+}
+.nsso-private-linkrow {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  color: var(--nsso-private-ink, #F5EFE3);
+  transition: background-color 200ms ease;
+}
+.nsso-private-linkrow:hover {
+  background: rgb(217 180 106 / 7%);
+}
+.nsso-private-linkrow:hover .nsso-profile-arrow {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-private-icon, .nsso-private-linkrow { transition: none; }
+  .nsso-private-icon:hover { transform: none; }
+}
+[data-profile-theme="private"] .nsso-private-icons {
+  gap: 10px;
+}
+[data-profile-theme="private"] .nsso-private-icons svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* nsso Private: section buttons pinned under the top bar as one swipeable row. */
+[data-profile-theme="private"] .nsso-private-sectionbar {
+  position: sticky;
+  top: calc(88px + env(safe-area-inset-top));
+  z-index: 40;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -1.5rem;
+  padding: 0.625rem 1.5rem;
+  background: linear-gradient(180deg, rgb(8 8 7 / 92%), rgb(8 8 7 / 78%));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(217 180 106 / 14%);
+}
+[data-profile-theme="private"] .nsso-private-sectionbar::-webkit-scrollbar {
+  display: none;
+}
+[data-profile-theme="private"] .nsso-private-sectionbar > * {
+  flex: none;
+}
+@media (min-width: 1024px) {
+  [data-profile-theme="private"] .nsso-private-sectionbar {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+/* Experience + Qualifications: one swipe row on phones, side by side from tablet up. */
+@media (min-width: 768px) {
+  .nsso-private-timeline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+.nsso-private-timeline > * {
+  height: auto;
+}
+[data-profile-theme="private"] [id^="profile-"] {
+  scroll-margin-top: calc(164px + env(safe-area-inset-top));
+}
+/* overflow-x: hidden on html/body turns them into scroll boxes, which stops
+   position: sticky working. clip hides sideways overflow the same way without that. */
+html:has([data-profile-theme="private"]),
+body:has([data-profile-theme="private"]) {
+  overflow-x: clip;
+}
+[data-profile-theme="private"] .nsso-private-sectionbar .nsso-private-pill {
+  padding-block: 0.4rem;
+  font-size: 14px;
+}
+
+/* Signed-in app dock: Home, Discover, Deity, My nsso, Me on every page. */
+.nsso-app-dock {
+  position: fixed;
+  z-index: 4900;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  width: min(420px, calc(100vw - 24px));
+  height: 64px;
+  padding: 0 6px;
+  border-radius: 24px;
+  color: rgb(255 255 255 / 72%);
+  background: linear-gradient(160deg, rgb(28 28 30 / 94%), rgb(10 10 11 / 96%));
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 18px 44px -12px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+.nsso-app-dock-item {
+  display: flex;
+  min-width: 0;
+  height: 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 18px;
+  color: inherit;
+  outline: none;
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.nsso-app-dock-item:hover {
+  color: #fff;
+}
+.nsso-app-dock-item:active {
+  transform: scale(0.96);
+}
+.nsso-app-dock-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--nsso-dock-accent, #fff);
+}
+.nsso-app-dock-item[data-active] {
+  color: var(--nsso-dock-accent, #fff);
+  background: rgb(255 255 255 / 9%);
+}
+.nsso-app-dock-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.nsso-app-dock-deity img {
+  box-shadow: 0 0 0 1.5px var(--nsso-dock-accent, rgb(255 255 255 / 70%));
+  height: 26px;
+  width: 26px;
+}
+/* Desktop: dock sits bottom-left so the Deity launcher keeps bottom-right. */
+@media (min-width: 768px) {
+  .nsso-app-dock {
+    left: 24px;
+    bottom: 24px;
+    transform: none;
+    width: 400px;
+  }
+}
+/* Gold accent on nsso Private profiles. */
+body:has([data-profile-theme="private"]) .nsso-app-dock {
+  --nsso-dock-accent: #D9B46A;
+  border-color: rgb(217 180 106 / 26%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-app-dock-item { transition: none; }
+  .nsso-app-dock-item:active { transform: none; }
+}
+body:has([data-app-dock]) {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+.nsso-app-dock-item svg {
+  width: 21px;
+  height: 21px;
+  flex: none;
+}
+body:has([data-app-dock]) main[data-profile-page="public"] {
+  padding-bottom: 2.5rem;
+}
+/* Keep the floating save notice above the app dock on phones. */
+@media (max-width: 1023px) {
+  body:has([data-app-dock]) [data-profile-save-status].fixed {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+/* Private: product price reads as a gold tag. */
+[data-profile-theme="private"] #profile-products h3 + *,
+[data-profile-theme="private"] #profile-products h3 + * * {
+  color: var(--nsso-private-gold, #D9B46A) !important;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   nsso black and gold, site-wide (html[data-nsso-theme="gold"]).
+   The app is built on Tailwind's white and slate colours, so the theme swaps
+   that palette: white becomes deep charcoal and slate becomes warm ivory.
+   Dark text on light glass therefore turns into ivory text on black glass
+   without touching each component. Gold is the accent.
+   ========================================================================== */
+html[data-nsso-theme="gold"] {
+  color-scheme: dark;
+  background: #070708;
+  --nsso-gold: #D9B46A;
+  --nsso-gold-deep: #A9853F;
+  --nsso-gold-soft: rgb(217 180 106 / 28%);
+  --nsso-sky-glass-coating: linear-gradient(180deg, rgb(14 13 11 / 90%), rgb(8 8 7 / 86%));
+  --color-slate-50: #191814;
+  --color-slate-100: #1f1d19;
+  --color-slate-200: #2a2722;
+  --color-slate-300: #3b372f;
+  --color-slate-400: #6f6859;
+  --color-slate-500: #8f8778;
+  --color-slate-600: #a9a190;
+  --color-slate-700: #c3bba9;
+  --color-slate-800: #d9d1bf;
+  --color-slate-900: #ece5d6;
+  --color-slate-950: #f6f0e4;
+}
+html[data-nsso-theme="gold"] body {
+  background: #070708;
+  color: #f6f0e4;
+}
+html[data-nsso-theme="gold"] ::selection {
+  background: rgb(217 180 106 / 35%);
+  color: #fff;
+}
+html[data-nsso-theme="gold"] [class*="[color-scheme:light]"] {
+  color-scheme: dark !important;
+}
+/* Reading panels and menus (LIGHT_PANEL): black lacquer with a gold hairline. */
+html[data-nsso-theme="gold"] [class*="bg-[#e3e7ed]"] {
+  background: linear-gradient(155deg, #1c1b17, #0f0f0d 55%, #14120e) !important;
+  border-color: rgb(217 180 106 / 22%) !important;
+}
+html[data-nsso-theme="gold"] [class*="before:bg-[#e3e7ed]"]::before {
+  background: linear-gradient(155deg, #1c1b17, #0f0f0d 55%, #14120e) !important;
+}
+html[data-nsso-theme="gold"] [class*="bg-[#f0f2f6]"] {
+  background: #121110 !important;
+  border-color: rgb(217 180 106 / 16%) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 4%) !important;
+}
+/* Glass controls: smoked glass, gold edge on hover. */
+html[data-nsso-theme="gold"] .nsso-glass-control:not(.nsso-supplied-glass) {
+  border-color: rgb(217 180 106 / 26%);
+  background-color: rgb(255 255 255 / 4%);
+  background-image: linear-gradient(155deg, rgb(255 255 255 / 7%), rgb(255 255 255 / 1%) 48%, rgb(217 180 106 / 4%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 3px 10px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
+@media (hover: hover) {
+  html[data-nsso-theme="gold"] .nsso-glass-control:not(.nsso-supplied-glass):hover {
+    background-color: rgb(217 180 106 / 9%);
+    border-color: rgb(217 180 106 / 55%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 0 22px -8px rgb(217 180 106 / 45%);
+  }
+}
+/* Selected items (silver satin): warm gold glass, ivory text, gold edge. */
+html[data-nsso-theme="gold"] .nsso-silver-glass {
+  color: #f6f0e4 !important;
+}
+html[data-nsso-theme="gold"] .nsso-silver-glass::before {
+  background: linear-gradient(155deg, rgb(217 180 106 / 24%), rgb(217 180 106 / 9%) 55%, rgb(217 180 106 / 16%)) !important;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 55%), inset 0 1px 0 rgb(255 255 255 / 10%) !important;
+}
+html[data-nsso-theme="gold"] .nsso-help-trigger {
+  color: #a9a190;
+}
+html[data-nsso-theme="gold"] .nsso-help-trigger:hover {
+  color: var(--nsso-gold);
+}
+/* Supplied refracting glass: keep the optics, tint the coat dark. */
+html[data-nsso-theme="gold"] .nsso-supplied-glass {
+  color-scheme: dark;
+}
+html[data-nsso-theme="gold"] .nsso-supplied-glass > [data-supplied-glass-layer="coat"] {
+  background-color: rgb(12 12 11 / 55%) !important;
+}
+html[data-nsso-theme="gold"] .nsso-supplied-glass > [data-supplied-glass-layer="rim"] {
+  opacity: 0.55;
+  filter: sepia(0.6) saturate(1.4);
+}
+/* Form fields. */
+html[data-nsso-theme="gold"] :is(input, textarea, select)::placeholder {
+  color: #8f8778;
+}
+html[data-nsso-theme="gold"] :is(input, textarea, select) {
+  caret-color: var(--nsso-gold);
+}
+html[data-nsso-theme="gold"] :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--nsso-gold);
+}
+/* Logos supplied as white/silver artwork stay as they are; dark logo art flips. */
+html[data-nsso-theme="gold"] img[src*="nsso-logo-dark"] {
+  filter: invert(1) sepia(0.35) brightness(1.05);
+}
+html[data-nsso-theme="gold"] img.brightness-0 {
+  filter: brightness(0) invert(0.92) sepia(0.2);
+}
+
+/* White stays white for text; white surfaces, borders and fills turn charcoal.
+   (Scoped to elements that paint white, so text-white on dark stays light.) */
+html[data-nsso-theme="gold"] :is([class*="bg-white"], [class*="border-white"], [class*="ring-white"], [class*="from-white"], [class*="via-white"], [class*="to-white"], [class*="divide-white"]) {
+  --color-white: #1a1915;
+}
+html[data-nsso-theme="gold"] [class*="border-white"] {
+  border-color: rgb(217 180 106 / 20%);
+}
+/* Top bar: black glass with a gold hairline, on every page. */
+html[data-nsso-theme="gold"] .nsso-topbar-glass {
+  background: rgb(8 8 7 / 80%);
+  box-shadow: inset 0 -1px 0 rgb(217 180 106 / 22%);
+}
+html[data-nsso-theme="gold"] .nsso-topbar-glass::after {
+  background: linear-gradient(180deg, rgb(14 13 11 / 92%), rgb(8 8 7 / 88%)) !important;
+}
+/* Supplied glass everywhere: smoked black coat, warm rim. */
+html[data-nsso-theme="gold"] [data-supplied-glass-layer="coat"] {
+  background: linear-gradient(155deg, rgb(30 28 24 / 78%), rgb(10 10 9 / 82%)) !important;
+}
+html[data-nsso-theme="gold"] [data-supplied-glass-layer="rim"] {
+  opacity: 0.6;
+  filter: sepia(0.7) saturate(1.6) hue-rotate(-8deg);
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"]:hover [data-supplied-glass-layer="rim"] {
+  opacity: 1;
+}
+/* Crystal reading panels (home intro, profile cards): black lacquer, gold hairline. */
+html[data-nsso-theme="gold"] :is(.nsso-crystal-panel, .home-crystal-glass, .home-sky-glass)::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 55% at 0% 0%, rgb(217 180 106 / 8%), transparent 55%),
+    linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(10 10 9 / 96%)) !important;
+  box-shadow: inset 0 1px 0 rgb(241 215 154 / 22%), inset 0 0 0 1px rgb(217 180 106 / 22%);
+}
+html[data-nsso-theme="gold"] :is(.nsso-crystal-panel, .home-crystal-glass) {
+  color-scheme: dark;
+}
+html[data-nsso-theme="gold"] .nsso-crystal-reading {
+  background: linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(12 12 10 / 96%));
+  color: #f6f0e4;
+}
+/* The main action on sign-in / sign-up is gold. */
+html[data-nsso-theme="gold"] [data-auth-card="true"] form button[type="submit"] [data-supplied-glass-layer="coat"] {
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f) !important;
+}
+html[data-nsso-theme="gold"] [data-auth-card="true"] form button[type="submit"],
+html[data-nsso-theme="gold"] [data-auth-card="true"] form button[type="submit"] * {
+  color: #15120b !important;
+}
+
+/* Text fields (recessed glass): dark well, ivory text, gold focus. */
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"],
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"] * {
+  color: #f6f0e4;
+  text-shadow: none !important;
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"] > span[aria-hidden]:first-child {
+  background: linear-gradient(180deg, rgb(6 6 5 / 88%), rgb(20 19 16 / 86%)) !important;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%), inset 0 0 0 1px rgb(217 180 106 / 18%) !important;
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="recessed"]:focus-within > span[aria-hidden]:first-child {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%), inset 0 0 0 1px rgb(217 180 106 / 65%) !important;
+}
+html[data-nsso-theme="gold"] [class*="text-black"] {
+  color: #f6f0e4;
+}
+/* White glass buttons (Preview profile, menu): smoked black instead of frosted white. */
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface] > span[aria-hidden]:first-child[style*="radial-gradient"] {
+  background: linear-gradient(155deg, rgb(34 32 27 / 92%), rgb(12 12 10 / 94%)) !important;
+}
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"] [data-tahoe-button-content],
+html[data-nsso-theme="gold"] [data-tahoe-glass-surface="button"] [data-light-button-content] {
+  text-shadow: none !important;
+}
+
+/* Home: "Mint your card". */
+.nsso-mint-stage {
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+.nsso-mint-card {
+  transform: rotateX(var(--mint-rx, 0deg)) rotateY(var(--mint-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 700ms ease;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 45%), 0 40px 90px -30px rgb(0 0 0 / 95%), 0 0 60px -20px rgb(217 180 106 / 22%);
+}
+.nsso-mint-stage[data-tilting] .nsso-mint-card {
+  transition: transform 90ms linear, box-shadow 300ms ease;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 65%), 0 50px 100px -30px rgb(0 0 0 / 95%), 0 0 70px -14px rgb(217 180 106 / 35%);
+}
+.nsso-mint-card:hover {
+  transform: rotateX(var(--mint-rx, 0deg)) rotateY(var(--mint-ry, 0deg));
+}
+.nsso-mint-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--mint-mx, 30%) var(--mint-my, 10%), rgb(255 236 190 / 18%), transparent 45%);
+  mix-blend-mode: screen;
+  transition: background-position 200ms ease;
+}
+.nsso-mint-name[data-mint-name="typed"] {
+  color: #F6F0E4;
+  animation: nsso-mint-engrave 500ms ease both;
+}
+.nsso-mint-name[data-mint-name="placeholder"] {
+  color: rgb(246 240 228 / 32%);
+}
+.nsso-mint-state[data-state="available"] {
+  color: #D9B46A;
+}
+.nsso-mint-state[data-state="taken"] {
+  color: #d98a6a;
+}
+.nsso-mint-title {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.nsso-mint-input {
+  min-height: 56px;
+  border-radius: 16px;
+  padding: 0 18px;
+  font-size: 18px;
+  color: #F6F0E4;
+  caret-color: #D9B46A;
+  background: linear-gradient(180deg, rgb(6 6 5 / 90%), rgb(20 19 16 / 88%));
+  border: 1px solid rgb(217 180 106 / 25%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%);
+  outline: none;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.nsso-mint-input::placeholder {
+  color: rgb(246 240 228 / 35%);
+}
+.nsso-mint-input:focus-visible {
+  border-color: rgb(217 180 106 / 75%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 60%), 0 0 0 4px rgb(217 180 106 / 14%);
+}
+.nsso-mint-status {
+  color: #B9B1A1;
+}
+.nsso-mint-status[data-state="available"] {
+  color: #D9B46A;
+}
+.nsso-mint-status[data-state="taken"],
+.nsso-mint-status[data-state="invalid"] {
+  color: #e3a184;
+}
+.nsso-mint-cta {
+  min-height: 52px;
+  padding: 0 34px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #15120b;
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 14px 30px -12px rgb(217 180 106 / 60%);
+  transition: transform 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+.nsso-mint-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 18px 36px -12px rgb(217 180 106 / 75%);
+}
+.nsso-mint-cta:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.nsso-mint-cta:focus-visible {
+  outline: 2px solid #D9B46A;
+  outline-offset: 3px;
+}
+@keyframes nsso-mint-engrave {
+  from { opacity: 0.4; filter: blur(2px); }
+  to { opacity: 1; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-mint-card, .nsso-mint-stage[data-tilting] .nsso-mint-card { transition: none; transform: none; }
+  .nsso-mint-name[data-mint-name="typed"] { animation: none; }
+}
+
+/* Flourishes (NssoFlourishes): tap sparks, rise-into-view, swipe shine. */
+.nsso-sparkle {
+  position: fixed;
+  z-index: 7000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.nsso-sparkle::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid rgb(255 248 225 / 95%);
+  box-shadow: 0 0 14px rgb(217 180 106 / 80%), inset 0 0 10px rgb(255 236 190 / 50%);
+  animation: nsso-sparkle-ring 650ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.nsso-sparkle i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: 0 0 8px 1px rgb(217 180 106 / 95%);
+  animation: nsso-sparkle-fly 650ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+@keyframes nsso-sparkle-ring {
+  from { transform: scale(0.3); opacity: 0.9; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+@keyframes nsso-sparkle-fly {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+}
+html[data-flourishes="on"] [data-reveal="true"]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+html[data-flourishes="on"] [data-reveal="true"] {
+  transition: opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nsso-private-carousel > * {
+  position: relative;
+}
+.nsso-private-carousel > [data-shine]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 236 190 / 16%) 48%, transparent 62%);
+  background-size: 260% 100%;
+  animation: nsso-shine-sweep 900ms ease-out forwards;
+}
+@keyframes nsso-shine-sweep {
+  from { background-position: 120% 0; }
+  to { background-position: -40% 0; }
+}
+/* The home headline catches the light once as the page opens. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The minted card floats very slightly while it waits for a name. */
+  .nsso-mint-stage:not([data-tilting]) .nsso-mint-card:has([data-mint-name="placeholder"]) {
+    animation: nsso-mint-float 6s ease-in-out infinite;
+  }
+}
+@keyframes nsso-mint-float {
+  0%, 100% { transform: rotateX(2deg) rotateY(-4deg) translateY(0); }
+  50% { transform: rotateX(-2deg) rotateY(4deg) translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-sparkle { display: none; }
+  .nsso-private-carousel > [data-shine]::after { animation: none; display: none; }
+}
+
+/* ===== Home page sections (HomeShowcase) ===== */
+.nsso-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: #D9B46A;
+}
+.nsso-display {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #F6F0E4;
+}
+.nsso-scroll-cue {
+  display: flex;
+  height: 44px;
+  width: 28px;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgb(217 180 106 / 45%);
+  padding-top: 8px;
+  text-shadow: none;
+}
+.nsso-scroll-cue > span {
+  display: block;
+  height: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: #D9B46A;
+  animation: nsso-scroll-cue 1.8s ease-in-out infinite;
+}
+@keyframes nsso-scroll-cue {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+.nsso-ghost-cta {
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #F6F0E4;
+  border: 1px solid rgb(217 180 106 / 40%);
+  transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+.nsso-ghost-cta:hover {
+  border-color: #D9B46A;
+  color: #D9B46A;
+  background: rgb(217 180 106 / 6%);
+}
+.nsso-finale-rule {
+  height: 1px;
+  width: 120px;
+  background: linear-gradient(90deg, transparent, #D9B46A, transparent);
+}
+
+/* Layers: tabs + phone */
+.nsso-layer-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 26rem;
+  padding: 4px;
+  border-radius: 22px;
+  background: rgb(10 10 9 / 70%);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%), 0 20px 40px -24px rgb(0 0 0 / 90%);
+}
+.nsso-layer-tab {
+  display: flex;
+  min-height: 62px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 18px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #A9A190;
+  transition: color 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+}
+.nsso-layer-tab:hover {
+  color: #F6F0E4;
+}
+.nsso-layer-tab[aria-selected="true"] {
+  color: #15120b;
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 10px 22px -12px rgb(217 180 106 / 70%);
+}
+.nsso-layer-tab:focus-visible {
+  outline: 2px solid #D9B46A;
+  outline-offset: 2px;
+}
+.nsso-phone {
+  position: relative;
+  width: min(300px, 78vw);
+  aspect-ratio: 9 / 18.5;
+  border-radius: 44px;
+  padding: 12px;
+  background: linear-gradient(145deg, #2a2722, #0b0b0a 40%, #1d1a15);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 35%), inset 0 0 0 7px #050505, 0 50px 100px -35px rgb(0 0 0 / 95%), 0 0 80px -30px rgb(217 180 106 / 30%);
+  touch-action: pan-y;
+}
+.nsso-phone-notch {
+  position: absolute;
+  z-index: 3;
+  top: 22px;
+  left: 50%;
+  height: 22px;
+  width: 84px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #000;
+}
+.nsso-phone-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 34px;
+  padding: 58px 16px 16px;
+  background: radial-gradient(120% 60% at 20% 0%, rgb(217 180 106 / 16%), transparent 60%), #0a0a09;
+}
+.nsso-phone-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nsso-phone-avatar {
+  height: 44px;
+  width: 44px;
+  flex: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6b5a45, #2a2620);
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 70%), 0 0 0 4px #0a0a09, 0 0 0 5px rgb(217 180 106 / 25%);
+}
+.nsso-phone-name {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 19px;
+  line-height: 1.1;
+  color: #F6F0E4;
+}
+.nsso-phone-sub {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: #B9B1A1;
+}
+.nsso-phone-layer {
+  position: absolute;
+  inset: 120px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 500ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.nsso-phone-screen[data-layer="home"] [data-for="home"],
+.nsso-phone-screen[data-layer="links"] [data-for="links"],
+.nsso-phone-screen[data-layer="resume"] [data-for="resume"],
+.nsso-phone-screen[data-layer="shop"] [data-for="shop"],
+.nsso-phone-screen[data-layer="concierge"] [data-for="concierge"] {
+  opacity: 1;
+  transform: none;
+}
+.nsso-phone-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 8px;
+  aspect-ratio: 1.586;
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #D9B46A;
+  background: radial-gradient(120% 90% at 100% 0%, rgb(217 180 106 / 22%), transparent 55%), linear-gradient(135deg, #1b1916, #0b0b0a 48%, #1d1a15);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 40%);
+}
+.nsso-phone-card > :last-child {
+  color: #B9B1A1;
+}
+.nsso-phone-chip {
+  align-self: start;
+  grid-column: 3;
+  grid-row: 1;
+  height: 14px;
+  width: 20px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #f0d491, #a9853f 60%, #e2c27c);
+}
+.nsso-phone-card > span:nth-child(2) { grid-column: 1 / 3; grid-row: 2; }
+.nsso-phone-card > span:nth-child(3) { grid-column: 3; grid-row: 2; }
+.nsso-phone-bio {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #ECE5D6;
+}
+.nsso-phone-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nsso-phone-icons > span {
+  height: 32px;
+  width: 32px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 45%);
+  background: radial-gradient(circle, rgb(217 180 106 / 30%) 0 3px, transparent 4px), #141310;
+}
+.nsso-phone-row {
+  display: flex;
+  justify-content: space-between;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 11.5px;
+  color: #F6F0E4;
+  background: #141310;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%);
+}
+.nsso-phone-row b { color: #D9B46A; font-weight: 500; }
+.nsso-phone-swipe {
+  display: flex;
+  gap: 10px;
+  margin-right: -16px;
+  overflow: hidden;
+}
+.nsso-phone-swipe > div {
+  display: flex;
+  flex: 0 0 78%;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 16px;
+  padding: 14px;
+  font-size: 10.5px;
+  color: #B9B1A1;
+  background: linear-gradient(145deg, #1a1915, #0d0d0c);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 28%);
+}
+.nsso-phone-swipe b {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: #F6F0E4;
+}
+.nsso-phone-art {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  background: linear-gradient(135deg, #514230, #2a2620);
+}
+.nsso-phone-price { color: #D9B46A !important; font-weight: 600; }
+.nsso-phone-dots {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+.nsso-phone-dots > span {
+  height: 5px;
+  width: 5px;
+  border-radius: 999px;
+  background: rgb(246 240 228 / 25%);
+  transition: width 300ms ease, background-color 300ms ease;
+}
+.nsso-phone-dots > span[data-on] {
+  width: 16px;
+  background: #D9B46A;
+}
+
+/* Deity demo */
+.nsso-deity-demo {
+  border-radius: 28px;
+  padding: 22px;
+  background: linear-gradient(145deg, rgb(26 24 20 / 94%), rgb(10 10 9 / 96%));
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%), 0 40px 90px -40px rgb(0 0 0 / 95%);
+}
+.nsso-deity-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 88%;
+  border-radius: 18px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(10px);
+}
+.nsso-deity-bubble b { color: #D9B46A; font-weight: 600; }
+.nsso-deity-bubble[data-from="you"] {
+  margin-left: auto;
+  color: #15120b;
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 60%, #c19a52);
+  border-bottom-right-radius: 6px;
+}
+.nsso-deity-bubble[data-from="you"] b { color: inherit; }
+.nsso-deity-bubble[data-from="deity"] {
+  color: #ECE5D6;
+  background: #171612;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 20%);
+  border-bottom-left-radius: 6px;
+}
+.nsso-deity-mark {
+  display: grid;
+  height: 22px;
+  width: 22px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 13px;
+  color: #15120b;
+  background: linear-gradient(135deg, #f1d79a, #a9853f);
+}
+.nsso-deity-demo[data-playing] .nsso-deity-bubble {
+  animation: nsso-bubble-in 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes nsso-bubble-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.nsso-deity-meter {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid rgb(217 180 106 / 14%);
+  padding-top: 16px;
+  font-size: 12.5px;
+  color: #B9B1A1;
+}
+.nsso-deity-meter b {
+  display: block;
+  color: #F6F0E4;
+  font-weight: 600;
+}
+.nsso-deity-track { fill: none; stroke: rgb(246 240 228 / 10%); stroke-width: 3.5; }
+.nsso-deity-fill {
+  fill: none;
+  stroke: #D9B46A;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+.nsso-deity-demo[data-playing] .nsso-deity-fill {
+  transition: stroke-dashoffset 2.6s cubic-bezier(0.3, 0.6, 0.2, 1) 3.2s;
+  stroke-dashoffset: 8;
+}
+
+/* Flip card */
+.nsso-flip {
+  perspective: 1200px;
+  border-radius: 22px;
+  text-align: left;
+}
+.nsso-flip:focus-visible {
+  outline: 2px solid #D9B46A;
+  outline-offset: 6px;
+}
+.nsso-flip-inner {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.586;
+  transform-style: preserve-3d;
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nsso-flip[data-flipped] .nsso-flip-inner {
+  transform: rotateY(180deg);
+}
+.nsso-flip-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 22px;
+  padding: 22px 24px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.nsso-flip-back {
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transform: rotateY(180deg);
+}
+.nsso-flip-qr {
+  display: block;
+  height: 58%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  padding: 8px;
+  background: #F6F0E4;
+  fill: #0b0b0a;
+}
+.nsso-flip-qr .nsso-qr-gap { fill: #F6F0E4; }
+.nsso-flip-hint {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8F8778;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nsso-scroll-cue > span { animation: none; }
+  .nsso-phone-layer { transition: none; }
+  .nsso-deity-bubble { opacity: 1; transform: none; }
+  .nsso-deity-demo[data-playing] .nsso-deity-bubble { animation: none; }
+  .nsso-deity-fill { stroke-dashoffset: 8; }
+  .nsso-flip-inner { transition: none; }
+}
+/* Outgoing phone layer leaves quickly; the incoming one arrives just after. */
+.nsso-phone-layer {
+  transition: opacity 180ms ease, transform 250ms ease;
+}
+.nsso-phone-screen[data-layer="home"] [data-for="home"],
+.nsso-phone-screen[data-layer="links"] [data-for="links"],
+.nsso-phone-screen[data-layer="resume"] [data-for="resume"],
+.nsso-phone-screen[data-layer="shop"] [data-for="shop"],
+.nsso-phone-screen[data-layer="concierge"] [data-for="concierge"] {
+  transition: opacity 500ms ease 160ms, transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1) 160ms;
+}
+.nsso-phone-url {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #D9B46A;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 30%);
+}
+
+/* ===== Home hero: members' club ===== */
+.nsso-hero-aura {
+  pointer-events: none;
+  position: absolute;
+  inset: -10% -30% 0;
+  background:
+    radial-gradient(40% 30% at 70% 38%, rgb(217 180 106 / 16%), transparent 70%),
+    radial-gradient(35% 25% at 20% 20%, rgb(241 215 154 / 7%), transparent 70%);
+}
+.nsso-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #E9D9B4;
+  background: rgb(217 180 106 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 30%);
+}
+.nsso-hero-dot {
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: #D9B46A;
+  box-shadow: 0 0 0 0 rgb(217 180 106 / 60%);
+}
+.nsso-hero-title {
+  font-size: clamp(3.4rem, 15vw, 6.8rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+.nsso-hero-gold {
+  font-style: italic;
+  background: linear-gradient(100deg, #a9853f 0%, #f1d79a 30%, #d9b46a 55%, #f6e7c1 75%, #a9853f 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.08em;
+}
+.nsso-hero-cards {
+  width: min(330px, 84vw);
+  aspect-ratio: 1.586;
+  perspective: 1200px;
+}
+.nsso-hero-card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+}
+.nsso-hero-card-back {
+  transform: translate(14px, -18px) rotate(6deg);
+  background: linear-gradient(140deg, #d9b46a, #8a6a2f 60%, #5a4520);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 90%);
+  opacity: 0.85;
+}
+.nsso-hero-card-back .nsso-hero-card-mark { color: rgb(21 18 11 / 70%); }
+.nsso-hero-card-front {
+  transform: rotate(-4deg);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(217 180 106 / 22%), transparent 55%),
+    linear-gradient(150deg, #1d1b17, #0a0a09 55%, #16130e);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 45%), 0 40px 80px -30px rgb(0 0 0 / 95%), 0 0 60px -20px rgb(217 180 106 / 25%);
+}
+.nsso-hero-card-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 240 200 / 16%) 48%, transparent 60%);
+  transform: translateX(-120%);
+}
+.nsso-hero-card-mark {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #F6F0E4;
+}
+.nsso-hero-card-mark em {
+  margin-left: 8px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: #D9B46A;
+}
+.nsso-hero-chip {
+  height: 26px;
+  width: 36px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f1d79a, #b08a45);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 20%);
+}
+.nsso-hero-card-no {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 30px;
+  line-height: 1;
+  color: #F6F0E4;
+}
+.nsso-hero-card-meta {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #B9A47A;
+}
+.nsso-hero-marquee {
+  position: relative;
+  margin-top: 3.5rem;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+.nsso-hero-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 2.25rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #8F8778;
+}
+.nsso-hero-marquee-track > span::before {
+  content: "✦";
+  margin-right: 2.25rem;
+  color: rgb(217 180 106 / 60%);
+}
+@media (min-width: 1024px) {
+  .nsso-hero-cards { justify-self: center; width: 380px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nsso-hero-gold { animation: nsso-hero-sheen 6s ease-in-out 600ms infinite; }
+  .nsso-hero-dot { animation: nsso-hero-pulse 2.4s ease-out infinite; }
+  .nsso-hero-card-front { animation: nsso-hero-float 7s ease-in-out infinite; }
+  .nsso-hero-card-back { animation: nsso-hero-float-back 7s ease-in-out infinite; }
+  .nsso-hero-card-front::after { animation: nsso-hero-card-sweep 5.5s ease-in-out 1.2s infinite; }
+  .nsso-hero-marquee-track { animation: nsso-hero-marquee 38s linear infinite; }
+}
+@keyframes nsso-hero-sheen {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0 0; }
+}
+@keyframes nsso-hero-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(217 180 106 / 60%); }
+  70%, 100% { box-shadow: 0 0 0 9px rgb(217 180 106 / 0%); }
+}
+@keyframes nsso-hero-float {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(-2.5deg) translateY(-8px); }
+}
+@keyframes nsso-hero-float-back {
+  0%, 100% { transform: translate(14px, -18px) rotate(6deg); }
+  50% { transform: translate(18px, -22px) rotate(7.5deg); }
+}
+@keyframes nsso-hero-card-sweep {
+  0%, 60% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+@keyframes nsso-hero-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Phone: concierge layer. */
+.nsso-phone-ask {
+  align-self: flex-end;
+  max-width: 85%;
+  border-radius: 16px 16px 4px 16px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #15120b;
+  background: linear-gradient(135deg, #f1d79a, #d9b46a);
+}
+.nsso-phone-booked {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 10.5px;
+  color: #B9B1A1;
+  background: rgb(217 180 106 / 6%);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 30%);
+}
+.nsso-phone-booked b {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: #F6F0E4;
+}
+.nsso-phone-booked-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #D9B46A;
+}
+
+/* ===== nsso Private teaser ===== */
+.nsso-access-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .nsso-access-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+}
+.nsso-access-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 200px;
+  border-radius: 22px;
+  padding: 20px 18px;
+  background:
+    radial-gradient(110% 70% at 100% 0%, rgb(217 180 106 / 12%), transparent 60%),
+    linear-gradient(160deg, #141310, #0a0a09);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 20%);
+  transition: box-shadow 300ms ease, transform 300ms ease;
+}
+.nsso-access-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 55%), 0 24px 40px -24px rgb(217 180 106 / 35%);
+}
+.nsso-access-icon { color: #D9B46A; }
+.nsso-access-lock {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #8F8778;
+}
+.nsso-access-lock::before {
+  content: "";
+  display: inline-block;
+  height: 5px;
+  width: 5px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 999px;
+  background: #D9B46A;
+}
+@media (max-width: 380px) {
+  .nsso-access-tile { min-height: 186px; padding: 18px 14px; }
+}
+
+/* Phone mock: Ramin's real profile, denser like the live page. */
+.nsso-phone-screen { padding-top: 54px; }
+.nsso-phone-sub { font-size: 9.5px; line-height: 1.35; }
+.nsso-phone-screen > .nsso-phone-icons {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  color: #D9B46A;
+}
+.nsso-phone-screen > .nsso-phone-icons > svg {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 999px;
+  background: #141310;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 40%);
+}
+.nsso-phone-screen .nsso-phone-layer { inset: 148px 14px 72px; gap: 8px; }
+.nsso-phone-label {
+  margin-top: 2px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #D9B46A;
+}
+.nsso-phone-screen .nsso-phone-bio { font-size: 10.5px; line-height: 1.5; }
+.nsso-phone-screen .nsso-phone-swipe > div { flex-basis: 70%; padding: 8px; border-radius: 14px; font-size: 9px; }
+.nsso-phone-screen .nsso-phone-swipe b { font-size: 14px; line-height: 1.1; }
+.nsso-phone-screen .nsso-phone-art { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; margin-bottom: 4px; }
+.nsso-phone-screen .nsso-phone-row { padding: 9px 11px; font-size: 10.5px; }
+.nsso-phone-role {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid rgb(217 180 106 / 45%);
+  padding: 3px 0 3px 10px;
+  font-size: 9.5px;
+  color: #B9B1A1;
+}
+.nsso-phone-role b {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #F6F0E4;
+}
+.nsso-phone-shop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.nsso-phone-shop > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 12px;
+  padding: 6px;
+  font-size: 9px;
+  background: #141310;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 22%);
+}
+.nsso-phone-shop img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 3px;
+  background: linear-gradient(135deg, #514230, #2a2620);
+}
+.nsso-phone-shop b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: #F6F0E4;
+}
+
+/* ===== Premium pass across the app (gold theme) ===== */
+/* Titles set in the house serif, like the home page and member profiles. */
+html[data-nsso-theme="gold"] :is(main, [data-auth-card="true"]) :is(h1, h2, h3).font-bold:not(.sr-only),
+html[data-nsso-theme="gold"] [data-editor-accordion] button span.text-xl.font-bold {
+  font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-size-adjust: 0.5;
+  color: #F6F0E4;
+}
+/* Small caps labels pick up the gold. */
+html[data-nsso-theme="gold"] main label.uppercase,
+html[data-nsso-theme="gold"] main :is(p, span, h3).uppercase.tracking-widest {
+  color: #C9B37F;
+  letter-spacing: 0.16em;
+}
+/* The app dock uses the gold accent for everyone. */
+html[data-nsso-theme="gold"] .nsso-app-dock {
+  --nsso-dock-accent: #D9B46A;
+  border-color: rgb(217 180 106 / 26%);
+}
+/* Fields: a warm focus ring instead of the default outline. */
+html[data-nsso-theme="gold"] main :is(input, textarea, select):focus-visible {
+  outline: 1px solid rgb(217 180 106 / 70%);
+  outline-offset: 2px;
+}
+html[data-nsso-theme="gold"] ::placeholder {
+  color: rgb(185 177 161 / 55%);
+}
+/* Gold scrollbar thumb on desktop. */
+html[data-nsso-theme="gold"] {
+  scrollbar-color: rgb(217 180 106 / 35%) transparent;
+}
+/* Dashboard greeting */
+.nsso-greeting-url {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #D9B46A;
+  box-shadow: inset 0 0 0 1px rgb(217 180 106 / 35%);
+  transition: background-color 200ms ease;
+}
+.nsso-greeting-url:hover { background: rgb(217 180 106 / 8%); }
+.nsso-greeting-meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  width: 96px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(246 240 228 / 12%);
+}
+.nsso-greeting-meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a9853f, #f1d79a);
+  transition: width 600ms ease;
+}
+/* Auth card: a larger serif title. */
+html[data-nsso-theme="gold"] [data-auth-card="true"] h1 {
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+/* The dock rule above is unlayered, so it outranks Tailwind's lg:hidden.
+   On desktop dashboard pages the sidebar already carries navigation. */
+@media (min-width: 1024px) {
+  .nsso-app-dock.lg\:hidden { display: none; }
+}
+/* Every profile (gold look): the photo becomes a gold-ringed portrait. */
+[data-profile-theme="private"] .preserve-3d > .backface-hidden.rounded-3xl:not([data-profile-qr-plate]) {
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 75%), 0 0 0 6px #0a0a09, 0 0 0 7px rgb(217 180 106 / 30%), 0 30px 60px -25px rgb(0 0 0 / 90%);
+}
+[data-profile-theme="private"] .preserve-3d > .backface-hidden.rounded-3xl:not([data-profile-qr-plate]) .nsso-crystal-reading {
+  border-color: rgb(217 180 106 / 50%);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+[data-profile-theme="private"] [data-profile-qr-plate="true"] {
+  box-shadow: 0 0 0 1px rgb(217 180 106 / 75%);
+}
+/* "Create your nsso profile" on profiles: the gold call to action. */
+html[data-nsso-theme] main[data-profile-theme="private"] a[href^="/sign-up"][data-tahoe-glass-surface] > span[aria-hidden][data-supplied-glass-layer="coat"] {
+  background: linear-gradient(135deg, #f1d79a, #d9b46a 45%, #a9853f) !important;
+}
+[data-profile-theme="private"] a[href^="/sign-up"],
+[data-profile-theme="private"] a[href^="/sign-up"] * {
+  color: #15120b !important;
+}
+[data-profile-theme="private"] a[href^="/sign-up"] > span.pointer-events-none:not([data-supplied-glass-layer]) {
+  display: none;
+}
+[data-profile-theme="private"] div:has(> div > .preserve-3d) {
+  border-radius: 999px !important;
+}
+
+/* Home: a quiet gold rule between the circle card and the mint card */
+.nsso-mint-divider {
+    width: min(220px, 50%);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(214, 178, 106, 0.55), transparent);
+}
+.nsso-mint-grid { grid-template-areas: "head" "card" "form"; }
+@media (min-width: 1024px) {
+    .nsso-mint-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "card head" "card form"; }
+}
+
+/* Home: Ramin's member card now lives inside his mini profile */
+.nsso-phone-member {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px;
+    background: radial-gradient(120% 140% at 100% 0%, rgba(214,178,106,0.22), transparent 55%), linear-gradient(160deg, #1d1a15, #0b0a09);
+    border: 1px solid rgba(214,178,106,0.38);
+}
+.nsso-phone-member > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nsso-phone-member-brand { font-size: 8.5px; font-weight: 600; color: #F5EFE3; letter-spacing: -0.01em; }
+.nsso-phone-member-brand i { font-style: normal; margin-left: 4px; font-size: 6px; letter-spacing: 0.28em; color: #D6B26A; }
+.nsso-phone-member-name { font-family: var(--font-private-serif, 'Cormorant Garamond'), Georgia, serif; font-size: 13px; color: #F5EFE3; line-height: 1.1; }
+.nsso-phone-member-url { font-size: 6px; font-weight: 600; letter-spacing: 0.18em; color: #D6B26A; }
+.nsso-phone-member-qr { flex: none; width: 34px; height: 34px; padding: 3px; border-radius: 5px; background: #F6F0E4; }
+.nsso-phone-member-qr svg { fill: #0b0a09; }
+.nsso-phone-member-qr .nsso-qr-gap { fill: #F6F0E4; }
+.nsso-circle-points { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.nsso-circle-points li {
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; color: #E9DFC9;
+    border: 1px solid rgba(214,178,106,0.35); background: rgba(214,178,106,0.06);
 }

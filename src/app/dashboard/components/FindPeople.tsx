@@ -35,6 +35,15 @@ export default function FindPeople({ onConnected }: { onConnected: () => void })
     const [discoverable, setDiscoverable] = useState<boolean | null>(null)
     const [pending, setPending] = useState<string | null>(null)
     const searchRead = useRef<AbortController | null>(null)
+    const searchInput = useRef<HTMLInputElement | null>(null)
+    const sectionRef = useRef<HTMLElement | null>(null)
+
+    // "Discover" in the app dock opens My nsso with ?discover=1: bring search into view, ready to type.
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).get('discover') !== '1') return
+        sectionRef.current?.scrollIntoView({ block: 'start' })
+        searchInput.current?.focus({ preventScroll: true })
+    }, [])
 
     useEffect(() => {
         const controller = new AbortController()
@@ -108,7 +117,7 @@ export default function FindPeople({ onConnected }: { onConnected: () => void })
     }
 
     const term = query.trim().replace(/^@/, '')
-    return <section aria-labelledby="find-people-title" className="mb-8 space-y-4">
+    return <section ref={sectionRef} id="find-people" aria-labelledby="find-people-title" className="mb-8 scroll-mt-28 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h3 id="find-people-title" className="text-lg font-semibold text-slate-950">Find people on nsso</h3>
@@ -141,7 +150,7 @@ export default function FindPeople({ onConnected }: { onConnected: () => void })
         <div className="relative">
             <Search aria-hidden="true" size={18} className="pointer-events-none absolute left-3 top-1/2 z-30 -translate-y-1/2 text-slate-900" />
             <TahoeGlassField label="Find people on nsso" visuallyHideLabel tone="dark" surfaceClassName="min-h-11 py-2.5 pl-10 pr-4">
-                <input type="search" placeholder="Search everyone on nsso" value={query} maxLength={100} onChange={event => setQuery(event.target.value)} className="text-base text-slate-950 placeholder:text-slate-900" />
+                <input ref={searchInput} type="search" placeholder="Search everyone on nsso" value={query} maxLength={100} onChange={event => setQuery(event.target.value)} className="text-base text-slate-950 placeholder:text-slate-900" />
             </TahoeGlassField>
         </div>
         {searchError && <p role="alert" className="text-sm text-rose-800">{searchError}</p>}

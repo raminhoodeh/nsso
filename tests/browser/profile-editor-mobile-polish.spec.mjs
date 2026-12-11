@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { expectOpaqueLightPanel, minimumTextContrast } from './helpers/light-panel-assertions.mjs'
 import { controlMaterial, expectWhiteEditorControls, keyboardFocus, renderedControlContrast } from './helpers/white-control-assertions.mjs'
+import { skyThemePlugin } from './helpers/sky-theme-plugin.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 let bundle, realSceneBundle, css
@@ -24,7 +25,7 @@ test.beforeAll(async () => {
     for (const realScene of [false, true]) {
     const result = await build({
         absWorkingDir: root, bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"test"' },
-        plugins: [{ name: 'profile-editor-polish-fixture', setup(builder) {
+        plugins: [skyThemePlugin, { name: 'profile-editor-polish-fixture', setup(builder) {
             builder.onResolve({ filter: /^(?:next\/(?:navigation|image|link)|@\/lib\/supabase\/client|@\/components\/providers\/(?:ProfileProvider|UserProvider|UIProvider)|@\/components\/ui\/(?:Toast|tahoe-glass)|@\/components\/layout\/DashboardSidebar|@\/components\/profile\/ProfileSaveStatus|@\/components\/ui\/ImageCropperModal|@\/app\/dashboard\/components\/(?:EarningsTab|MyNssoTab|AdvancedModeCard))$/ }, args => realScene && /(?:providers\/UIProvider|ui\/tahoe-glass)$/.test(args.path) ? null : ({ path: args.path, namespace: 'fixture' }))
             builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ loader: 'tsx', resolveDir: root, contents:
                 path === 'next/navigation' ? `import {useSyncExternalStore} from 'react';const subscribe=fn=>{window.routeSubscribers.add(fn);return()=>window.routeSubscribers.delete(fn)};export const usePathname=()=>useSyncExternalStore(subscribe,()=>location.pathname);export const useSearchParams=()=>new URLSearchParams(useSyncExternalStore(subscribe,()=>location.search));export const useRouter=()=>({push:window.fixtureNavigate,prefetch(){}});`

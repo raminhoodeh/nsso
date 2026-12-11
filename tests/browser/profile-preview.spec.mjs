@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { build } from 'esbuild'
+import { skyThemePlugin } from './helpers/sky-theme-plugin.mjs'
 import { compile } from '@tailwindcss/node'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
@@ -26,7 +27,7 @@ test.beforeAll(async () => {
     const compiler = await compile(readFileSync(root + 'src/app/globals.css', 'utf8'), { base: root + 'src/app', onDependency() {} })
     publicCss = compiler.build(candidates) + '\nbody{margin:0;background:#43628c;color:white;font-family:Arial}'
     const result = await build({ absWorkingDir: root, bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"test"' },
-        plugins: [{ name: 'preview-fixture', setup(builder) {
+        plugins: [skyThemePlugin, { name: 'preview-fixture', setup(builder) {
             builder.onResolve({ filter: /^(?:next\/(?:navigation|image|link)|@\/lib\/supabase\/client|@\/components\/(?:providers\/(?:UserProvider|ProfileProvider)|ui\/(?:Toast|CreateProfileButton|tahoe-glass)))$/ }, args => ({ path: args.path, namespace: 'fixture' }))
             builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ loader: 'tsx', resolveDir: root, contents:
                 path === 'next/navigation' ? 'export const useRouter=()=>window.fixtureRouter;export const usePathname=()=>"/preview";export const useSearchParams=()=>new URLSearchParams();'
@@ -52,8 +53,8 @@ test.beforeAll(async () => {
     // Render the actual server profile route with synthetic reads. Client-only
     // chrome is omitted; native purchase actions and the real PayPal form remain intact.
     const publicResult = await build({ absWorkingDir: root, bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"test"' },
-        plugins: [{ name: 'public-profile-synthetic-reads', setup(builder) {
-            builder.onResolve({ filter: /^(?:@\/lib\/public-profile|next\/(?:headers|navigation|link)|@\/components\/(?:profile\/(?:ProfileGlassCard|ExpandableBio)|layout\/Header|logic\/QRScanHandler|analytics\/MetaPixelConsent|ui\/(?:tahoe-glass|ProfileQRCodeToggle|CreateProfileButton|AddToMyNssoButton)))$/ }, args => ({ path: args.path, namespace: 'public-fixture' }))
+        plugins: [skyThemePlugin, { name: 'public-profile-synthetic-reads', setup(builder) {
+            builder.onResolve({ filter: /^(?:@\/lib\/public-profile|next\/(?:headers|navigation|link)|@\/components\/(?:profile\/(?:ProfileGlassCard|ExpandableBio|privateProfileFont)|layout\/Header|logic\/QRScanHandler|analytics\/MetaPixelConsent|ui\/(?:tahoe-glass|ProfileQRCodeToggle|CreateProfileButton|AddToMyNssoButton)))$/ }, args => ({ path: args.path, namespace: 'public-fixture' }))
             builder.onLoad({ filter: /.*/, namespace: 'public-fixture' }, ({ path }) => ({ loader: 'tsx', resolveDir: root, contents:
                 path === '@/lib/public-profile' ? 'let profile;export const setPublicFixture=value=>{profile=value};export const loadPublicProfile=async()=>profile;export const loadPublicProfileMetadata=async()=>null;export const loadPublicProfileViewer=async()=>({viewer:null,connectionExists:false});'
                     : path === 'next/headers' ? 'export const cookies=async()=>({get:()=>undefined});'
@@ -62,6 +63,7 @@ test.beforeAll(async () => {
                                 : path.endsWith('/tahoe-glass') ? 'export const TahoeGlassSurface=({as:Tag="div",children,href,target,rel,className,contentClassName,style,...props})=><Tag href={href} target={target} rel={rel} className={className} style={{position:"relative",isolation:"isolate",...style}} aria-label={props["aria-label"]}><div className={contentClassName} style={{position:"relative",zIndex:20}}>{children}</div></Tag>;export const TahoeGlassButton=({children})=><button type="button">{children}</button>;'
                                     : path.endsWith('/ProfileGlassCard') ? 'export default({children,className,style})=><div className={className} style={style}>{children}</div>;'
                                         : path.endsWith('/ExpandableBio') ? 'export default({text})=><p>{text}</p>;'
+                                            : path.endsWith('/privateProfileFont') ? 'export const privateProfileSerif={variable:""};'
                                             : 'export default()=>null;' }))
         } }], stdin: { resolveDir: root, loader: 'tsx', contents: `
             import{renderToStaticMarkup}from'react-dom/server';import PublicProfile from'./src/app/[username]/page';import{setPublicFixture}from'@/lib/public-profile';
