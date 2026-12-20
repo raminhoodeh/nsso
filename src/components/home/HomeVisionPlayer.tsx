@@ -1,9 +1,7 @@
 'use client'
 
-import { NativeGlassLens } from '@/components/ui/tahoe-glass/NativeGlassLens'
-
 import {
-  ExternalLink,
+  Captions,
   Maximize2,
   Minimize2,
   Pause,
@@ -13,12 +11,14 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { LightButton, LightIconButton } from '@/components/ui/LightButton'
-import { lightButtonClass } from '@/components/ui/light-button-styles'
 import { cn } from '@/lib/utils'
 
-const VIDEO_URL = 'https://www.youtube.com/watch?v=ukYfrg0ZNbA'
-const VIDEO_ASSET_URL = '/nsso-vision-ukYfrg0ZNbA.mp4'
-const VIDEO_POSTER_URL = '/nsso-vision-ukYfrg0ZNbA-poster.jpg'
+const trailers = {
+  wide: { src: '/trailers/v8/nsso-film-mobile.mp4', poster: '/trailers/v8/film.webp' },
+  portrait: { src: '/trailers/v8/nsso-portrait-mobile.mp4', poster: '/trailers/v8/portrait.webp' },
+}
+// Include phones held sideways, while keeping larger tablets on the widescreen edit.
+const phoneQuery = '(max-width: 767px), (pointer: coarse) and (max-width: 1024px) and (max-height: 540px)'
 
 interface WebkitFullscreenVideo extends HTMLVideoElement {
   webkitEnterFullscreen?: () => void
@@ -38,6 +38,8 @@ export default function HomeVisionPlayer() {
   const lastNonzeroVolumeRef = useRef(1)
   const shellRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [cut, setCut] = useState<keyof typeof trailers | null>(null)
+  const [captions, setCaptions] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -50,6 +52,14 @@ export default function HomeVisionPlayer() {
 
   useEffect(() => {
     const video = videoRef.current
+    const phone = window.matchMedia(phoneQuery)
+    // Choose the matching poster after hydration. Keep a playing or paused
+    // film attached through rotation and fullscreen, including its playhead.
+    const selectCut = () => {
+      if (!video?.hasAttribute('src')) setCut(phone.matches ? 'portrait' : 'wide')
+    }
+    selectCut()
+    phone.addEventListener('change', selectCut)
     // Metadata may be ready before hydration attaches React's event handlers.
     const syncMedia = () => {
       if (!video) return
@@ -62,6 +72,9 @@ export default function HomeVisionPlayer() {
     syncMedia()
     const mediaEvents = ['loadedmetadata', 'durationchange', 'canplay', 'timeupdate', 'volumechange', 'play', 'pause', 'ended']
     mediaEvents.forEach(event => video?.addEventListener(event, syncMedia))
+    const syncCaptions = () => setCaptions(video?.textTracks[0]?.mode === 'showing')
+    syncCaptions()
+    video?.textTracks.addEventListener('change', syncCaptions)
     const onFullscreenChange = () => {
       setIsFullscreen(document.fullscreenElement === shellRef.current)
     }
@@ -73,6 +86,8 @@ export default function HomeVisionPlayer() {
     video?.addEventListener('webkitendfullscreen', onWebkitEndFullscreen)
 
     return () => {
+      phone.removeEventListener('change', selectCut)
+      video?.textTracks.removeEventListener('change', syncCaptions)
       document.removeEventListener('fullscreenchange', onFullscreenChange)
       video?.removeEventListener('webkitbeginfullscreen', onWebkitBeginFullscreen)
       video?.removeEventListener('webkitendfullscreen', onWebkitEndFullscreen)
@@ -82,22 +97,29 @@ export default function HomeVisionPlayer() {
 
   const togglePlayback = useCallback(() => {
     const video = videoRef.current
-    if (!video) return
+    if (!video || !cut) return
 
     if (video.paused || video.ended) {
       // Attaching the URL on user intent avoids downloading a second large film
       // during an ordinary homepage visit.
-      if (!video.getAttribute('src')) video.src = VIDEO_ASSET_URL
+      if (!video.hasAttribute('src')) video.src = trailers[cut].src
       if (video.ended) video.currentTime = 0
       setIsLoading(true)
       setPlaybackNotice(null)
       void video.play().catch(() => {
         setIsLoading(false)
-        setPlaybackNotice('Playback could not start. Please try again or watch on YouTube.')
+        setPlaybackNotice('Playback could not start. Try again or open the film directly.')
       })
     } else {
       video.pause()
     }
+  }, [cut])
+
+  const toggleCaptions = useCallback(() => {
+    const video = videoRef.current
+    if (!video?.textTracks.length) return
+    const track = video.textTracks[0]
+    track.mode = track.mode === 'showing' ? 'disabled' : 'showing'
   }, [])
 
   const toggleMute = useCallback(() => {
@@ -156,7 +178,7 @@ export default function HomeVisionPlayer() {
     }
   }, [])
 
-  const controlsAvailable = !error
+  const controlsAvailable = !error && !!cut
   const timelineAvailable = controlsAvailable && duration > 0
 
   return (
@@ -165,22 +187,25 @@ export default function HomeVisionPlayer() {
       role="group"
       aria-label="The nsso vision video player"
       aria-describedby={descriptionId}
-      className="w-full overflow-hidden bg-black text-white"
+      className={cn('mx-auto flex w-full flex-col justify-center overflow-hidden bg-black text-white',
+        cut === 'portrait' && !isFullscreen && 'max-w-md', isFullscreen && 'h-full')}
       data-home-video-player="native-controls"
     >
       <p id={descriptionId} className="sr-only">
-        The most beautiful way to present yourself online. Subtitles are included in the video.
+        Future-Proof Yourself. English captions are available.
       </p>
 
-      <div className="aspect-video w-full bg-black">
+      <div className={cn('relative min-h-0 w-full bg-black', isFullscreen ? 'flex-1' :
+        cut === 'portrait' ? 'aspect-[9/16] max-h-[calc(100svh-5rem)]' : 'aspect-video')}>
         <video
           ref={videoRef}
-          poster={VIDEO_POSTER_URL}
+          poster={cut ? trailers[cut].poster : undefined}
           preload="none"
           playsInline
           tabIndex={-1}
           aria-hidden="true"
-          className="pointer-events-none block h-full w-full object-contain"
+          className="block h-full w-full cursor-pointer object-contain"
+          onClick={togglePlayback}
           onLoadedMetadata={(event) => {
             setDuration(event.currentTarget.duration)
             setVolume(event.currentTarget.volume)
@@ -194,9 +219,9 @@ export default function HomeVisionPlayer() {
             setIsPlaying(true)
             setIsLoading(false)
           }}
-          onPlaying={() => setIsLoading(false)}
+          onPlaying={() => { setIsLoading(false); setPlaybackNotice(null) }}
           onWaiting={() => setIsLoading(true)}
-          onStalled={() => setPlaybackNotice('Video loading has stalled. Try playback again or watch on YouTube.')}
+          onStalled={() => setPlaybackNotice('Video loading has stalled. Try again or open the film directly.')}
           onCanPlay={() => setIsLoading(false)}
           onPause={() => { setIsPlaying(false); setIsLoading(false) }}
           onEnded={() => setIsPlaying(false)}
@@ -207,14 +232,16 @@ export default function HomeVisionPlayer() {
               lastNonzeroVolumeRef.current = event.currentTarget.volume
             }
           }}
-          onError={() => { setIsLoading(false); setError('This video is temporarily unavailable.') }}
-        />
+          onError={() => { setIsLoading(false); setIsPlaying(false); setError('This video is temporarily unavailable.') }}
+        >
+          <track kind="captions" src="/trailers/v8/captions.vtt" srcLang="en" label="English" />
+        </video>
       </div>
 
       <div
         role="group"
         aria-label="Playback controls"
-        className="flex min-h-16 w-full items-center gap-3 border-t border-white/50 bg-white/60 text-slate-950 px-3 py-3 sm:px-5"
+        className="flex min-h-16 w-full shrink-0 items-center gap-1 border-t border-white/50 bg-white/60 px-2 py-3 text-slate-950 sm:gap-3 sm:px-5"
       >
         <LightIconButton
           type="button"
@@ -263,19 +290,20 @@ export default function HomeVisionPlayer() {
           disabled={!controlsAvailable}
           aria-label="Video volume"
           aria-valuetext={`${Math.round((isMuted ? 0 : volume) * 100)} percent`}
-          className="hidden h-11 w-24 cursor-pointer accent-slate-950 disabled:cursor-wait md:block"
+          className={cn('hidden h-11 w-24 cursor-pointer accent-slate-950 disabled:cursor-wait', cut === 'wide' && 'md:block')}
         />
 
-        <NativeGlassLens as="a"
-          href={VIDEO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(lightButtonClass, 'hidden h-11 w-11 shrink-0 p-0 sm:inline-flex')}
-          aria-label="Watch this video on YouTube"
-          title="Watch on YouTube"
+        <LightIconButton
+          type="button"
+          onClick={toggleCaptions}
+          disabled={!controlsAvailable}
+          aria-label="English captions"
+          aria-pressed={captions}
+          title="English captions"
+          className="aria-pressed:bg-white"
         >
-          <ExternalLink size={19} />
-        </NativeGlassLens>
+          <Captions size={21} />
+        </LightIconButton>
 
         <LightIconButton
           type="button"
@@ -297,8 +325,8 @@ export default function HomeVisionPlayer() {
         >
           {error ?? playbackNotice}{' '}
           {error && <LightButton type="button" onClick={() => { const video = videoRef.current; if (!video) return; setError(null); video.removeAttribute('src'); video.load(); togglePlayback() }} className="mr-3 min-h-11 px-4 py-2" contentClassName="text-sm">Retry video</LightButton>}
-          <a href={VIDEO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
-            Watch on YouTube
+          <a href={cut ? trailers[cut].src : undefined} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
+            Open film directly
           </a>
         </div>
       ) : null}

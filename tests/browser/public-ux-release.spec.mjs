@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { compile } from '@tailwindcss/node'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { controlMaterial, expectWhiteEditorControls } from './helpers/white-control-assertions.mjs'
+import { expectWhiteEditorControls } from './helpers/white-control-assertions.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 let bundle, playerCss
@@ -117,13 +117,14 @@ test('vision player reads metadata present at mount and attaches media only on p
     const box = await controls.getByRole('button', { name: action, exact: true }).boundingBox()
     expect(box.width).toBe(44); expect(box.height).toBe(44)
   }
-  const youtube = controls.getByRole('link', { name: 'Watch this video on YouTube', exact: true })
-  if (page.viewportSize().width >= 640) {
-    await expect(youtube).toBeVisible()
-    expect(await controlMaterial(youtube)).toMatchObject({ width: 44, height: 44, background: 'rgba(255, 255, 255, 0.28)', textShadow: 'none' })
-  } else await expect(youtube).toBeHidden()
+  const cut = page.viewportSize().width < 768 ? 'portrait' : 'film'
+  await expect(page.locator('video')).toHaveAttribute('poster', '/trailers/v8/' + cut + '.webp')
+  const captions = controls.getByRole('button', { name: 'English captions' })
+  await captions.click()
+  await expect(captions).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('video track')).toHaveAttribute('src', '/trailers/v8/captions.vtt')
   await page.getByRole('button', { name: 'Play video', exact: true }).click()
-  await expect(page.locator('video')).toHaveAttribute('src', '/nsso-vision-ukYfrg0ZNbA.mp4')
+  await expect(page.locator('video')).toHaveAttribute('src', '/trailers/v8/nsso-' + cut + '-mobile.mp4')
   await expect(page.getByRole('button', { name: 'Pause video', exact: true })).toBeVisible()
   await page.getByRole('slider', { name: 'Video progress' }).evaluate(element => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(element, '45')
@@ -131,6 +132,20 @@ test('vision player reads metadata present at mount and attaches media only on p
     element.dispatchEvent(new Event('change', { bubbles: true }))
   })
   await expect(page.getByText('0:45 / 1:40', { exact: true })).toBeVisible()
+})
+
+test('the poster follows the viewport until play, then the selected cut stays attached', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await fixture(page, 'player')
+  const video = page.locator('video')
+  await expect(video).toHaveAttribute('poster', '/trailers/v8/film.webp')
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(video).toHaveAttribute('poster', '/trailers/v8/portrait.webp')
+  await expect(video).not.toHaveAttribute('src')
+  await video.click()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(video).toHaveAttribute('src', '/trailers/v8/nsso-portrait-mobile.mp4')
+  await expect(video).toHaveAttribute('poster', '/trailers/v8/portrait.webp')
 })
 
 test('reduced motion keeps the decorative video unloaded until explicit play and user pause survives visibility changes', async ({ page }) => {
@@ -165,14 +180,15 @@ test('the inline profile demo keeps its clear label while playback and error fee
   expect(errors).toEqual([])
 })
 
-test('video failures expose an actionable retry and an independent YouTube fallback', async ({ page }) => {
+test('video failures expose an actionable retry and the matching direct film link', async ({ page }) => {
   await fixture(page, 'player')
   await expect(page.getByText('0:00 / --:--', { exact: true })).toBeVisible()
   await page.locator('video').evaluate(element => element.dispatchEvent(new Event('error')))
   await expect(page.getByRole('alert')).toContainText('temporarily unavailable')
   await expect(page.getByRole('button', { name: 'Play video', exact: true })).toBeDisabled()
   await expectWhiteEditorControls(page.getByRole('group', { name: 'The nsso vision video player', exact: true }))
-  await expect(page.getByRole('alert').getByRole('link', { name: 'Watch on YouTube', exact: true })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=ukYfrg0ZNbA')
+  const cut = page.viewportSize().width < 768 ? 'portrait' : 'film'
+  await expect(page.getByRole('alert').getByRole('link', { name: 'Open film directly' })).toHaveAttribute('href', '/trailers/v8/nsso-' + cut + '-mobile.mp4')
   await page.getByRole('button', { name: 'Retry video', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Pause video', exact: true })).toBeEnabled()
 })
