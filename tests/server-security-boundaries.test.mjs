@@ -219,10 +219,10 @@ test('retired link endpoint and format assessment perform no network requests an
 
 
 test('known public video and PDF assets bypass proxy while every protected operation still matches', () => {
-    for (const path of ['/homepage-video.mp4','/nsso-homepage-profile-demo.mp4','/nsso-vision-ukYfrg0ZNbA.mp4','/deck.pdf','/deck.pdf?download=1']) {
+    for (const path of ['/homepage-video.mp4','/nsso-homepage-profile-demo.mp4','/trailers/v8/nsso-film-mobile.mp4','/trailers/v8/nsso-portrait-mobile.mp4','/trailers/v8/captions.vtt','/deck.pdf','/deck.pdf?download=1']) {
         assert.equal(doesMatch({ config:proxyConfig,url:`https://nsso.test${path}` }),false,path);
     }
-    for (const path of ['/admin','/dashboard','/preview','/api/admin/users','/api/razinflix/update','/dashboard/export.pdf','/admin/private.mp4']) {
+    for (const path of ['/admin','/dashboard','/preview','/api/admin/users','/api/razinflix/update','/dashboard/export.pdf','/admin/private.mp4','/trailers/v8/private.mp4','/admin/captions.vtt']) {
         assert.equal(doesMatch({ config:proxyConfig,url:`https://nsso.test${path}` }),true,path);
     }
 });

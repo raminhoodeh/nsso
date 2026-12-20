@@ -22,6 +22,6 @@ export const config = {
          * - favicon.ico (favicon file)
          * - known public video/PDF assets (including range requests)
          */
-        '/((?!_next/static|_next/image|favicon.ico|vendor/|(?:homepage-video|nsso-homepage-profile-demo|nsso-vision-ukYfrg0ZNbA)\\.mp4$|deck\\.pdf$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+        '/((?!_next/static|_next/image|favicon.ico|vendor/|(?:homepage-video|nsso-homepage-profile-demo)\\.mp4$|trailers/v8/(?:nsso-(?:film|portrait)-mobile\\.mp4|captions\\.vtt)$|deck\\.pdf$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
     ],
 }
