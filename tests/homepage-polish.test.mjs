@@ -70,18 +70,17 @@ test('the shared sign-in material is a pure visual wrapper with a uniform, conto
     assert.equal(tag(marked(auth, 'data-auth-card'), auth), 'LightGlassPanel')
 })
 
-test('the blue-white homepage brings back the professional story and the film', () => {
-    // Dec 21 2026 (Troy): sky colours and the professional elements return.
-    const sky = ['<HomeHero', '<HomeAbout', '<HomeLayers', '<HomeFilm', '<HomeDeityDemo', '<HomeCircle', '{professional && <HomeConcierge', '<HomeMintCard', '<HomeFinale']
+test('the blue-white homepage brings back the nsso film without the long story card', () => {
+    // Dec 21 2026 (Troy): sky colours return; the story card, profile demo video
+    // and long text were taken out again the same day.
+    const sky = ['<HomeHero', '<HomeLayers', '<HomeFilm', '<HomeDeityDemo', '<HomeCircle', '{professional && <HomeConcierge', '<HomeMintCard', '<HomeFinale']
     const positions = sky.map(marker => home.text.indexOf(marker))
     positions.forEach((position, i) => assert.ok(position > 0, `${sky[i]} is on the homepage`))
     for (let i = 1; i < positions.length; i++) assert.ok(positions[i - 1] < positions[i], `${sky[i - 1]} comes before ${sky[i]}`)
     assert.match(home.text, /const professional = NSSO_SITE_THEME === 'sky'/)
-    const about = readFileSync(path.join(root, 'src/components/home/HomeProfessional.tsx'), 'utf8')
-    assert.match(about, /unified professional homepage that triples as a link-in-bio tool, professional Resumé, and personal shop/)
-    assert.match(about, /<HomeProfileDemo \/>/)
-    assert.match(about, /<HomeVisionPlayer \/>/)
-    for (const label of ['AI-assisted profile creation', 'Integrate web3 wallet', 'Connect Facebook Pixel']) assert.match(about, new RegExp(label))
+    const film = readFileSync(path.join(root, 'src/components/home/HomeProfessional.tsx'), 'utf8')
+    assert.match(film, /<HomeVisionPlayer \/>/)
+    assert.doesNotMatch(home.text + film, /HomeAbout|HomeProfileDemo|FeatureTeaser|new sovereign self online|most beautiful way to present/)
 })
 
 test('the profile tabs sit in one row of five, including Concierge, and the page ends with a quiet footer', () => {

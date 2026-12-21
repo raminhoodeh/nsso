@@ -6,13 +6,13 @@ import Header from '@/components/layout/Header'
 import HomeHero from '@/components/home/HomeHero'
 import HomeMintCard from '@/components/home/HomeMintCard'
 import { HomeCircle, HomeConcierge, HomeDeityDemo, HomeFinale, HomeLayers } from '@/components/home/HomeShowcase'
-import { HomeAbout, HomeFilm } from '@/components/home/HomeProfessional'
+import { HomeFilm } from '@/components/home/HomeProfessional'
 import { NSSO_SITE_THEME } from '@/lib/site-theme'
 import { useUser } from '@/components/providers/UserProvider'
 import { createClient } from '@/lib/supabase/client'
 import { boundedClientRead } from '@/lib/client-read'
 
-// The blue-white sky theme brings back the professional story and the film.
+// The blue-white sky theme brings back the nsso film.
 const professional = NSSO_SITE_THEME === 'sky'
 
 export default function HomePage() {
@@ -77,7 +77,6 @@ export default function HomePage() {
       {!user && <Header />}
 
       <HomeHero signedIn={!!user} />
-      {professional && <HomeAbout />}
       <HomeLayers />
       {professional ? <HomeFilm /> : <HomeConcierge />}
       <HomeDeityDemo />

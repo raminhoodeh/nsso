@@ -153,7 +153,7 @@ test('redesigned homepage renders every section without overflow at phone and de
   const widths = testInfo.project.name === 'desktop' ? [1440, 1024, 768] : [390, 320]
   for (const width of widths) {
     await page.setViewportSize({ width, height: 1000 })
-    for (const marker of ['data-home-hero', 'data-home-intro', 'data-home-layers', 'data-home-vision', 'data-home-concierge', 'data-home-deity', 'data-home-circle', 'data-home-mint', 'data-home-finale']) {
+    for (const marker of ['data-home-hero', 'data-home-layers', 'data-home-vision', 'data-home-concierge', 'data-home-deity', 'data-home-circle', 'data-home-mint', 'data-home-finale']) {
       await expect(page.locator(`[${marker}]`)).toHaveCount(1)
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
