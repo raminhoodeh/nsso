@@ -46,8 +46,12 @@ test('the members-club hero has one headline, plain typography and no glass pane
     const hero = readFileSync(path.join(root, 'src/components/home/HomeHero.tsx'), 'utf8')
     assert.match(hero, /data-home-hero="true"/)
     assert.equal((hero.match(/<h1\b/g) || []).length, 1)
+    // Dec 21 2026 (Troy): back to blue-white, leading with the professional profile.
+    assert.match(hero, /lead: 'All of you\.'/)
+    assert.match(hero, /accent: 'All in one place\.'/)
+    assert.match(hero, /professional homepage, link in bio, résumé and shop/)
+    // The members' club copy stays with the black and gold switch.
     assert.match(hero, /One name\./)
-    assert.match(hero, /Every door\./)
     assert.doesNotMatch(hero, /Glass|Panel|HomeProfileClaim/)
     assert.match(hero, /href=\{signedIn \? '\/dashboard' : '#mint-your-card'\}/)
     assert.match(home.text, /<HomeHero signedIn=\{!!user\} \/>/)
@@ -66,13 +70,18 @@ test('the shared sign-in material is a pure visual wrapper with a uniform, conto
     assert.equal(tag(marked(auth, 'data-auth-card'), auth), 'LightGlassPanel')
 })
 
-test('the redesigned homepage tells one story in order: hero, layers, concierge, Deity, circle, mint, footer', () => {
-    // Dec 2026 redesign (approved by Troy): Mint your card closes the page.
-    const order = ['<HomeHero', '<HomeLayers', '<HomeConcierge', '<HomeDeityDemo', '<HomeCircle', '<HomeMintCard', '<HomeFinale']
-    const positions = order.map(marker => home.text.indexOf(marker))
-    positions.forEach((position, i) => assert.ok(position > 0, `${order[i]} is on the homepage`))
-    for (let i = 1; i < positions.length; i++) assert.ok(positions[i - 1] < positions[i], `${order[i - 1]} comes before ${order[i]}`)
-    assert.doesNotMatch(home.text, /FeatureTeaser|HomeVisionPlayer|HomeProfileClaim|data-home-offer-card/)
+test('the blue-white homepage brings back the professional story and the film', () => {
+    // Dec 21 2026 (Troy): sky colours and the professional elements return.
+    const sky = ['<HomeHero', '<HomeAbout', '<HomeLayers', '<HomeFilm', '<HomeDeityDemo', '<HomeCircle', '{professional && <HomeConcierge', '<HomeMintCard', '<HomeFinale']
+    const positions = sky.map(marker => home.text.indexOf(marker))
+    positions.forEach((position, i) => assert.ok(position > 0, `${sky[i]} is on the homepage`))
+    for (let i = 1; i < positions.length; i++) assert.ok(positions[i - 1] < positions[i], `${sky[i - 1]} comes before ${sky[i]}`)
+    assert.match(home.text, /const professional = NSSO_SITE_THEME === 'sky'/)
+    const about = readFileSync(path.join(root, 'src/components/home/HomeProfessional.tsx'), 'utf8')
+    assert.match(about, /unified professional homepage that triples as a link-in-bio tool, professional Resumé, and personal shop/)
+    assert.match(about, /<HomeProfileDemo \/>/)
+    assert.match(about, /<HomeVisionPlayer \/>/)
+    for (const label of ['AI-assisted profile creation', 'Integrate web3 wallet', 'Connect Facebook Pixel']) assert.match(about, new RegExp(label))
 })
 
 test('the profile tabs sit in one row of five, including Concierge, and the page ends with a quiet footer', () => {

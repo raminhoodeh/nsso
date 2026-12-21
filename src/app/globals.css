@@ -2182,3 +2182,579 @@ html[data-nsso-theme] main[data-profile-theme="private"] a[href^="/sign-up"][dat
     padding: 7px 14px; border-radius: 999px; font-size: 13px; color: #E9DFC9;
     border: 1px solid rgba(214,178,106,0.35); background: rgba(214,178,106,0.06);
 }
+
+/* ==========================================================================
+   Blue-white sky theme for the home showcase (html[data-nsso-theme="sky"]).
+   The home sections above are written in black and gold. With the sky
+   theme on, the same rules are re-coloured: black lacquer becomes frosted
+   white, ivory text becomes deep navy and gold accents become sky blue.
+   ========================================================================== */
+html[data-nsso-theme="sky"] [data-profile-theme="private"] {
+  --nsso-private-ink: rgb(11 18 27);
+  --nsso-private-muted: rgb(40 64 94);
+  --nsso-private-gold: rgb(49 110 190);
+  --nsso-private-gold-deep: rgb(43 80 129);
+  background-image: radial-gradient(1200px 600px at 15% -10%, rgb(49 110 190 / 10%), transparent 60%);
+  background-color: rgb(246 248 251 / 72%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .border-slate-400\/50 {
+  border-color: rgb(49 110 190 / 35%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-crystal-panel::after {
+  background-image: linear-gradient(145deg, rgb(224 232 243 / 69.1%), rgb(241 245 250 / 69.8%)) !important;
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 28%);
+}
+html[data-nsso-theme="sky"] .nsso-private-card {
+  background-image: radial-gradient(120% 90% at 100% 0%, rgb(49 110 190 / 22%), transparent 55%),
+    linear-gradient(135deg, rgb(219 229 242 / 72%) 0%, rgb(240 244 249 / 72%) 48%, rgb(219 229 241 / 72%) 100%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 38%),
+    0 24px 60px -20px rgb(30 58 110 / 28%);
+}
+html[data-nsso-theme="sky"] .nsso-private-card::before {
+  background-image: linear-gradient(115deg, transparent 30%, rgb(100 156 230 / 9%) 45%, transparent 60%);
+}
+html[data-nsso-theme="sky"] .nsso-private-gold-text {
+  color: var(--nsso-private-gold, rgb(49 110 190));
+  background-image: linear-gradient(90deg, rgb(67 135 224), rgb(47 95 157) 55%, rgb(61 132 223));
+}
+html[data-nsso-theme="sky"] .nsso-private-chip {
+  background-image: linear-gradient(135deg, rgb(61 132 223), rgb(43 80 129) 60%, rgb(49 119 210));
+}
+html[data-nsso-theme="sky"] .nsso-private-verified {
+  stroke: var(--nsso-private-gold, rgb(49 110 190));
+}
+html[data-nsso-theme="sky"] .nsso-private-pill {
+  color: var(--nsso-private-ink, rgb(11 18 27));
+  background-color: rgb(0 0 0 / 4%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 35%);
+}
+html[data-nsso-theme="sky"] .nsso-private-pill:hover {
+  background-color: rgb(49 110 190 / 14%);
+}
+html[data-nsso-theme="sky"] .nsso-private-pill:focus-visible {
+  outline: 2px solid var(--nsso-private-gold, rgb(49 110 190));
+}
+html[data-nsso-theme="sky"] .nsso-private-rule {
+  background-image: linear-gradient(90deg, transparent, var(--nsso-private-gold, rgb(49 110 190)), transparent);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"]::before {
+  background-image: radial-gradient(900px 420px at 85% 110%, rgb(49 110 190 / 6%), transparent 70%),
+    radial-gradient(140% 100% at 50% 0%, transparent 55%, rgb(246 248 251 / 39.6%) 100%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] ::selection {
+  background-color: rgb(49 110 190 / 35%);
+  color: rgb(255 255 255);
+}
+html[data-nsso-theme="sky"] .nsso-private-portrait {
+  box-shadow: 0 0 0 1px rgb(92 145 214 / 75%), 0 0 0 6px rgb(30 58 110 / 35%), 0 0 0 7px rgb(92 145 214 / 25%), 0 24px 50px -20px rgb(30 58 110 / 31.5%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-nsso-theme="sky"] .nsso-private-card:hover {
+    box-shadow: inset 0 0 0 1px rgb(92 145 214 / 55%), 0 36px 80px -24px rgb(30 58 110 / 31.5%), 0 0 40px -10px rgb(92 145 214 / 25%);
+  }
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-private-cta::after {
+  background-image: linear-gradient(135deg, rgb(67 135 224), rgb(47 95 157) 55%, rgb(53 125 218));
+  box-shadow: 0 10px 30px -12px rgb(92 145 214 / 60%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-private-cta [data-light-button-content],
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-private-cta [data-light-button-content] * {
+  color: rgb(235 240 247) !important;
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-private-cta:focus-visible {
+  outline: 2px solid rgb(11 18 27);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-profile-section-title::after {
+  background-image: linear-gradient(90deg, rgb(49 110 190 / 55%), transparent);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] a:hover .nsso-crystal-panel::after {
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 60%), 0 0 30px -12px rgb(92 145 214 / 40%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] {
+  --nsso-sky-glass-coating: linear-gradient(180deg, rgb(239 243 249 / 92%), rgb(244 247 251 / 88%));
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-topbar-glass {
+  background-color: rgb(244 247 251 / 59%);
+  box-shadow: inset 0 -1px 0 rgb(92 145 214 / 22%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-topbar-glass::after {
+  background-image: linear-gradient(180deg, rgb(239 243 249 / 66.2%), rgb(244 247 251 / 63.4%)) !important;
+}
+html[data-nsso-theme="sky"] .nsso-private-swipe-hint {
+  color: var(--nsso-private-muted, rgb(40 64 94));
+}
+html[data-nsso-theme="sky"] .nsso-private-icon {
+  color: var(--nsso-private-ink, rgb(11 18 27));
+  background-image: linear-gradient(145deg, rgb(219 229 241 / 72%), rgb(238 243 249 / 72%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 35%);
+}
+html[data-nsso-theme="sky"] .nsso-private-icon:hover {
+  color: var(--nsso-private-gold, rgb(49 110 190));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 75%), 0 0 24px -8px rgb(92 145 214 / 45%);
+}
+html[data-nsso-theme="sky"] .nsso-private-icon:focus-visible,
+html[data-nsso-theme="sky"] .nsso-private-linkrow:focus-visible {
+  outline: 2px solid var(--nsso-private-gold, rgb(49 110 190));
+}
+html[data-nsso-theme="sky"] .nsso-private-linklist {
+  background-image: linear-gradient(145deg, rgb(224 232 243 / 69.1%), rgb(241 245 250 / 69.8%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 28%);
+}
+html[data-nsso-theme="sky"] .nsso-private-linklist > li + li {
+  border-top: 1px solid rgb(49 110 190 / 14%);
+}
+html[data-nsso-theme="sky"] .nsso-private-linkrow {
+  color: var(--nsso-private-ink, rgb(11 18 27));
+}
+html[data-nsso-theme="sky"] .nsso-private-linkrow:hover {
+  background-color: rgb(49 110 190 / 7%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .nsso-private-sectionbar {
+  background-image: linear-gradient(180deg, rgb(244 247 251 / 66.2%), rgb(244 247 251 / 56.2%));
+  border-bottom: 1px solid rgb(49 110 190 / 14%);
+}
+html[data-nsso-theme="sky"] .nsso-app-dock {
+  color: rgb(255 255 255 / 72%);
+  background-image: linear-gradient(160deg, rgb(157 182 213 / 94%), rgb(240 244 249 / 69.1%));
+  border: 1px solid rgb(255 255 255 / 12%);
+  box-shadow: 0 18px 44px -12px rgb(30 58 110 / 19.3%), inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+html[data-nsso-theme="sky"] .nsso-app-dock-item:hover {
+  color: rgb(255 255 255);
+}
+html[data-nsso-theme="sky"] .nsso-app-dock-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--nsso-dock-accent, rgb(255 255 255));
+}
+html[data-nsso-theme="sky"] .nsso-app-dock-item[data-active] {
+  color: var(--nsso-dock-accent, rgb(255 255 255));
+  background-color: rgb(0 0 0 / 9%);
+}
+html[data-nsso-theme="sky"] .nsso-app-dock-deity img {
+  box-shadow: 0 0 0 1.5px var(--nsso-dock-accent, rgb(255 255 255 / 70%));
+}
+html[data-nsso-theme="sky"] body:has([data-profile-theme="private"]) .nsso-app-dock {
+  --nsso-dock-accent: rgb(49 110 190);
+  border-color: rgb(49 110 190 / 26%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] #profile-products h3 + *,
+html[data-nsso-theme="sky"] [data-profile-theme="private"] #profile-products h3 + * * {
+  color: var(--nsso-private-gold, rgb(49 110 190)) !important;
+}
+html[data-nsso-theme="sky"] .nsso-mint-card {
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 45%), 0 40px 90px -30px rgb(30 58 110 / 33.2%), 0 0 60px -20px rgb(92 145 214 / 22%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-stage[data-tilting] .nsso-mint-card {
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 65%), 0 50px 100px -30px rgb(30 58 110 / 33.2%), 0 0 70px -14px rgb(92 145 214 / 35%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-glare {
+  background-image: radial-gradient(circle at var(--mint-mx, 30%) var(--mint-my, 10%), rgb(100 156 230 / 18%), transparent 45%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-name[data-mint-name="typed"] {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-mint-name[data-mint-name="placeholder"] {
+  color: rgb(11 17 25 / 32%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-state[data-state="available"] {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-mint-state[data-state="taken"] {
+  color: rgb(183 86 47);
+}
+html[data-nsso-theme="sky"] .nsso-mint-input {
+  color: rgb(11 17 25);
+  caret-color: rgb(49 110 190);
+  background-image: linear-gradient(180deg, rgb(246 248 251 / 64.8%), rgb(229 236 245 / 63.4%));
+  border: 1px solid rgb(49 110 190 / 25%);
+  box-shadow: inset 0 1px 2px rgb(30 58 110 / 21%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-input::placeholder {
+  color: rgb(11 17 25 / 35%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-input:focus-visible {
+  border-color: rgb(49 110 190 / 75%);
+  box-shadow: inset 0 1px 2px rgb(30 58 110 / 21%), 0 0 0 4px rgb(92 145 214 / 14%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-status {
+  color: rgb(40 64 94);
+}
+html[data-nsso-theme="sky"] .nsso-mint-status[data-state="available"] {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-mint-status[data-state="taken"],
+html[data-nsso-theme="sky"] .nsso-mint-status[data-state="invalid"] {
+  color: rgb(187 87 43);
+}
+html[data-nsso-theme="sky"] .nsso-mint-cta {
+  color: rgb(232 238 246);
+  background-image: linear-gradient(135deg, rgb(68 136 225), rgb(49 110 190) 45%, rgb(43 80 129));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 14px 30px -12px rgb(92 145 214 / 60%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-cta:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%), 0 18px 36px -12px rgb(92 145 214 / 75%);
+}
+html[data-nsso-theme="sky"] .nsso-mint-cta:focus-visible {
+  outline: 2px solid rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-sparkle::before {
+  border: 1.5px solid rgb(122 170 233 / 95%);
+  box-shadow: 0 0 14px rgb(92 145 214 / 80%), inset 0 0 10px rgb(80 143 226 / 50%);
+}
+html[data-nsso-theme="sky"] .nsso-sparkle i {
+  background-color: rgb(131 176 235);
+  box-shadow: 0 0 8px 1px rgb(92 145 214 / 95%);
+}
+html[data-nsso-theme="sky"] .nsso-private-carousel > [data-shine]::after {
+  background-image: linear-gradient(105deg, transparent 35%, rgb(100 156 230 / 16%) 48%, transparent 62%);
+}
+html[data-nsso-theme="sky"] .nsso-eyebrow {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-display {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-scroll-cue {
+  border: 1px solid rgb(49 110 190 / 45%);
+}
+html[data-nsso-theme="sky"] .nsso-scroll-cue > span {
+  background-color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-ghost-cta {
+  color: rgb(11 17 25);
+  border: 1px solid rgb(49 110 190 / 40%);
+}
+html[data-nsso-theme="sky"] .nsso-ghost-cta:hover {
+  border-color: rgb(49 110 190);
+  color: rgb(49 110 190);
+  background-color: rgb(49 110 190 / 6%);
+}
+html[data-nsso-theme="sky"] .nsso-finale-rule {
+  background-image: linear-gradient(90deg, transparent, rgb(49 110 190), transparent);
+}
+html[data-nsso-theme="sky"] .nsso-layer-tabs {
+  background-color: rgb(241 245 250 / 50.4%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 22%), 0 20px 40px -24px rgb(30 58 110 / 31.5%);
+}
+html[data-nsso-theme="sky"] .nsso-layer-tab {
+  color: rgb(48 76 113);
+}
+html[data-nsso-theme="sky"] .nsso-layer-tab:hover {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-layer-tab[aria-selected="true"] {
+  color: rgb(232 238 246);
+  background-image: linear-gradient(135deg, rgb(68 136 225), rgb(49 110 190) 45%, rgb(43 80 129));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 10px 22px -12px rgb(92 145 214 / 70%);
+}
+html[data-nsso-theme="sky"] .nsso-layer-tab:focus-visible {
+  outline: 2px solid rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-phone {
+  background-image: linear-gradient(145deg, rgb(147 174 209), rgb(240 244 249 / 72%) 40%, rgb(219 229 241 / 72%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 35%), inset 0 0 0 7px rgb(30 58 110 / 35%), 0 50px 100px -35px rgb(30 58 110 / 33.2%), 0 0 80px -30px rgb(92 145 214 / 30%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-notch {
+  background-color: rgb(246 248 251 / 72%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-screen {
+  background-image: radial-gradient(120% 60% at 20% 0%, rgb(49 110 190 / 16%), transparent 60%);
+  background-color: rgb(241 245 250 / 72%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-avatar {
+  background-image: linear-gradient(135deg, rgb(90 131 184), rgb(148 175 209));
+  box-shadow: 0 0 0 1px rgb(92 145 214 / 70%), 0 0 0 4px rgb(30 58 110 / 35%), 0 0 0 5px rgb(92 145 214 / 25%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-name {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-phone-sub {
+  color: rgb(40 64 94);
+}
+html[data-nsso-theme="sky"] .nsso-phone-card {
+  color: rgb(49 110 190);
+  background-image: radial-gradient(120% 90% at 100% 0%, rgb(49 110 190 / 22%), transparent 55%), linear-gradient(135deg, rgb(219 229 242 / 72%), rgb(240 244 249 / 72%) 48%, rgb(219 229 241 / 72%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 40%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-card > :last-child {
+  color: rgb(40 64 94);
+}
+html[data-nsso-theme="sky"] .nsso-phone-chip {
+  background-image: linear-gradient(135deg, rgb(61 132 223), rgb(43 80 129) 60%, rgb(49 119 210));
+}
+html[data-nsso-theme="sky"] .nsso-phone-bio {
+  color: rgb(18 28 42);
+}
+html[data-nsso-theme="sky"] .nsso-phone-icons > span {
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 45%);
+  background-image: radial-gradient(circle, rgb(49 110 190 / 30%) 0 3px, transparent 4px);
+  background-color: rgb(229 236 245 / 72%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-row {
+  color: rgb(11 17 25);
+  background-color: rgb(229 236 245 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 22%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-row b {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-phone-swipe > div {
+  color: rgb(40 64 94);
+  background-image: linear-gradient(145deg, rgb(221 230 242 / 72%), rgb(237 242 248 / 72%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 28%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-swipe b {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-phone-art {
+  background-image: linear-gradient(135deg, rgb(117 151 196), rgb(148 175 209));
+}
+html[data-nsso-theme="sky"] .nsso-phone-price {
+  color: rgb(49 110 190) !important;
+}
+html[data-nsso-theme="sky"] .nsso-phone-dots > span {
+  background-color: rgb(11 17 25 / 25%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-dots > span[data-on] {
+  background-color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-deity-demo {
+  background-image: linear-gradient(145deg, rgb(222 231 242 / 67.7%), rgb(241 245 250 / 69.1%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 22%), 0 40px 90px -40px rgb(30 58 110 / 33.2%);
+}
+html[data-nsso-theme="sky"] .nsso-deity-bubble b {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-deity-bubble[data-from="you"] {
+  color: rgb(232 238 246);
+  background-image: linear-gradient(135deg, rgb(68 136 225), rgb(49 110 190) 60%, rgb(51 95 153));
+}
+html[data-nsso-theme="sky"] .nsso-deity-bubble[data-from="deity"] {
+  color: rgb(18 28 42);
+  background-color: rgb(225 233 244 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 20%);
+}
+html[data-nsso-theme="sky"] .nsso-deity-mark {
+  color: rgb(232 238 246);
+  background-image: linear-gradient(135deg, rgb(68 136 225), rgb(43 80 129));
+}
+html[data-nsso-theme="sky"] .nsso-deity-meter {
+  border-top: 1px solid rgb(49 110 190 / 14%);
+  color: rgb(40 64 94);
+}
+html[data-nsso-theme="sky"] .nsso-deity-meter b {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-deity-track {
+  stroke: rgb(11 17 25 / 10%);
+}
+html[data-nsso-theme="sky"] .nsso-deity-fill {
+  stroke: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-flip:focus-visible {
+  outline: 2px solid rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-flip-qr {
+  background-color: rgb(11 17 25);
+  fill: rgb(240 244 249);
+}
+html[data-nsso-theme="sky"] .nsso-flip-qr .nsso-qr-gap {
+  fill: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-flip-hint {
+  color: rgb(61 96 142);
+}
+html[data-nsso-theme="sky"] .nsso-phone-url {
+  color: rgb(49 110 190);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 30%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-aura {
+  background-image: radial-gradient(40% 30% at 70% 38%, rgb(49 110 190 / 16%), transparent 70%),
+    radial-gradient(35% 25% at 20% 20%, rgb(68 136 225 / 7%), transparent 70%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-badge {
+  color: rgb(97 145 209);
+  background-color: rgb(49 110 190 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 30%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-dot {
+  background-color: rgb(49 110 190);
+  box-shadow: 0 0 0 0 rgb(92 145 214 / 60%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-gold {
+  background-image: linear-gradient(100deg, rgb(43 80 129) 0%, rgb(68 136 225) 30%, rgb(49 110 190) 55%, rgb(96 154 229) 75%, rgb(43 80 129) 100%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-back {
+  background-image: linear-gradient(140deg, rgb(49 110 190), rgb(34 64 103) 60%, rgb(23 42 68));
+  box-shadow: 0 30px 60px -30px rgb(30 58 110 / 31.5%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-back .nsso-hero-card-mark {
+  color: rgb(232 238 246 / 70%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-front {
+  background-image: radial-gradient(120% 90% at 0% 0%, rgb(49 110 190 / 22%), transparent 55%),
+    linear-gradient(150deg, rgb(161 184 215), rgb(241 245 250 / 72%) 55%, rgb(229 236 245 / 72%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 45%), 0 40px 80px -30px rgb(30 58 110 / 33.2%), 0 0 60px -20px rgb(92 145 214 / 25%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-front::after {
+  background-image: linear-gradient(115deg, transparent 35%, rgb(106 160 231 / 16%) 48%, transparent 60%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-mark {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-mark em {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-hero-chip {
+  background-image: linear-gradient(135deg, rgb(68 136 225), rgb(45 85 136));
+  box-shadow: inset 0 0 0 1px rgb(30 58 110 / 7%);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-no {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-hero-card-meta {
+  color: rgb(57 106 170);
+}
+html[data-nsso-theme="sky"] .nsso-hero-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgb(246 248 251) 15%, rgb(246 248 251) 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, rgb(246 248 251) 15%, rgb(246 248 251) 85%, transparent);
+}
+html[data-nsso-theme="sky"] .nsso-hero-marquee-track {
+  color: rgb(61 96 142);
+}
+html[data-nsso-theme="sky"] .nsso-hero-marquee-track > span::before {
+  color: rgb(49 110 190 / 60%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-ask {
+  color: rgb(232 238 246);
+  background-image: linear-gradient(135deg, rgb(68 136 225), rgb(49 110 190));
+}
+html[data-nsso-theme="sky"] .nsso-phone-booked {
+  color: rgb(40 64 94);
+  background-color: rgb(49 110 190 / 6%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 30%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-booked b {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-phone-booked-tag {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-access-tile {
+  background-image: radial-gradient(110% 70% at 100% 0%, rgb(49 110 190 / 12%), transparent 60%),
+    linear-gradient(160deg, rgb(229 236 245 / 72%), rgb(241 245 250 / 72%));
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 20%);
+}
+html[data-nsso-theme="sky"] .nsso-access-tile:hover {
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 55%), 0 24px 40px -24px rgb(92 145 214 / 35%);
+}
+html[data-nsso-theme="sky"] .nsso-access-icon {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-access-lock {
+  color: rgb(61 96 142);
+}
+html[data-nsso-theme="sky"] .nsso-access-lock::before {
+  background-color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-phone-screen > .nsso-phone-icons {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-phone-screen > .nsso-phone-icons > svg {
+  background-color: rgb(229 236 245 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 40%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-label {
+  color: rgb(49 110 190);
+}
+html[data-nsso-theme="sky"] .nsso-phone-role {
+  border-left: 1px solid rgb(49 110 190 / 45%);
+  color: rgb(40 64 94);
+}
+html[data-nsso-theme="sky"] .nsso-phone-role b {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-phone-shop > div {
+  background-color: rgb(229 236 245 / 72%);
+  box-shadow: inset 0 0 0 1px rgb(92 145 214 / 22%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-shop img {
+  background-image: linear-gradient(135deg, rgb(117 151 196), rgb(148 175 209));
+}
+html[data-nsso-theme="sky"] .nsso-phone-shop b {
+  color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .preserve-3d > .backface-hidden.rounded-3xl:not([data-profile-qr-plate]) {
+  box-shadow: 0 0 0 1px rgb(92 145 214 / 75%), 0 0 0 6px rgb(30 58 110 / 35%), 0 0 0 7px rgb(92 145 214 / 30%), 0 30px 60px -25px rgb(30 58 110 / 31.5%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] .preserve-3d > .backface-hidden.rounded-3xl:not([data-profile-qr-plate]) .nsso-crystal-reading {
+  border-color: rgb(49 110 190 / 50%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] [data-profile-qr-plate="true"] {
+  box-shadow: 0 0 0 1px rgb(92 145 214 / 75%);
+}
+html[data-nsso-theme="sky"] [data-profile-theme="private"] a[href^="/sign-up"],
+html[data-nsso-theme="sky"] [data-profile-theme="private"] a[href^="/sign-up"] * {
+  color: rgb(232 238 246) !important;
+}
+html[data-nsso-theme="sky"] .nsso-mint-divider {
+  background-image: linear-gradient(90deg, transparent, rgb(51 109 186 / 55%), transparent);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member {
+  background-image: radial-gradient(120% 140% at 100% 0%, rgb(51 109 186 / 22%), transparent 55%), linear-gradient(160deg, rgb(219 229 241 / 72%), rgb(241 244 250 / 72%));
+  border: 1px solid rgb(51 109 186 / 38%);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-brand {
+  color: rgb(11 18 27);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-brand i {
+  color: rgb(51 109 186);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-name {
+  color: rgb(11 18 27);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-url {
+  color: rgb(51 109 186);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-qr {
+  background-color: rgb(11 17 25);
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-qr svg {
+  fill: #0f172a;
+}
+html[data-nsso-theme="sky"] .nsso-phone-member-qr .nsso-qr-gap {
+  fill: #ffffff;
+}
+html[data-nsso-theme="sky"] .nsso-circle-points li {
+  color: rgb(23 36 53);
+  border: 1px solid rgb(51 109 186 / 35%);
+  background-color: rgb(51 109 186 / 6%);
+}
+/* Inline colour utilities used by the home sections. */
+html[data-nsso-theme="sky"] main .text-\[\#F6F0E4\],
+html[data-nsso-theme="sky"] main .text-\[\#F5EFE3\],
+html[data-nsso-theme="sky"] main .text-\[\#ECE5D6\] {
+  color: #0f172a;
+}
+html[data-nsso-theme="sky"] main .text-\[\#B9B1A1\] {
+  color: rgb(15 23 42 / 72%);
+}
+html[data-nsso-theme="sky"] main .text-\[\#8F8778\] {
+  color: rgb(15 23 42 / 58%);
+}
+html[data-nsso-theme="sky"] main .text-\[\#D9B46A\] {
+  color: #2f6fc0;
+}
+/* Member profiles sit on the same sky as everyone else. */
+html[data-nsso-theme="sky"] [data-profile-theme="private"] {
+  background: transparent;
+  color-scheme: light;
+}
+/* Small labels a shade deeper so they read on the bright sky. */
+html[data-nsso-theme="sky"] :is(.nsso-eyebrow, .nsso-private-gold-text, .nsso-hero-badge) {
+  color: #1d4f91;
+  background-image: none;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-nsso-theme="sky"] .nsso-hero-title {
+  font-size: clamp(3rem, 12vw, 5.4rem);
+}

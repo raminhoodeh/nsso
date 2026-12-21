@@ -66,7 +66,7 @@ test('Dreamsea identity and diagnostic demos remain unchanged', () => {
     assert.equal(routes.routeOwnsTahoeScene('/dreamsea/privacy'), true)
 })
 
-// The original sky/deck policy is kept behind NSSO_SITE_THEME = 'sky'.
+// The sky/deck policy is the default; black and gold stays one switch away.
 function renderEnvironment(pathname, desktopChrome = false, theme = 'sky') {
     let vantaRenders = 0
     let providerProps
@@ -181,8 +181,11 @@ test('only desktop Chrome profile editors opt into available static-scene WebGL'
     }
 })
 
+test('the site ships the blue-white sky theme', () => {
+    assert.equal(siteTheme.NSSO_SITE_THEME, 'sky')
+})
+
 test('black and gold theme gives every core page the same dark scene to see and refract', () => {
-    assert.equal(siteTheme.NSSO_SITE_THEME, 'gold')
     for (const pathname of ['/', '/sign-in', '/fixture-profile', '/preview', '/dashboard', '/admin', '/deity']) {
         const { html, providerProps, vantaRenders } = renderEnvironment(pathname, false, 'gold')
         assert.equal(vantaRenders, 0, pathname)

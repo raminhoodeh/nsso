@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { CalendarDays, Instagram, Linkedin, Mail, MessageCircle, Music2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 
 /* -------------------------------------------------------------------------- */
 /* One link, every side of you: a phone that changes as you tap or swipe.      */
@@ -330,8 +331,8 @@ export function HomeFinale({ signedIn }: { signedIn: boolean }) {
         <section data-home-finale="true" aria-label="nsso" className="mx-auto w-full max-w-4xl px-5 pb-10 pt-6 text-center sm:px-8">
             <div className="nsso-finale-rule mx-auto" aria-hidden="true" />
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <Link href={signedIn ? '/dashboard' : '/sign-in'} className="nsso-ghost-cta inline-flex items-center justify-center">{signedIn ? 'Open my nsso' : 'Members sign in'}</Link>
-                <Link href="/ramin" className="nsso-ghost-cta inline-flex items-center justify-center">See a member</Link>
+                <Link href={signedIn ? '/dashboard' : '/sign-in'} className="nsso-ghost-cta inline-flex items-center justify-center">{signedIn ? 'Open my nsso' : NSSO_SITE_THEME === 'gold' ? 'Members sign in' : 'Sign in'}</Link>
+                <Link href="/ramin" className="nsso-ghost-cta inline-flex items-center justify-center">{NSSO_SITE_THEME === 'gold' ? 'See a member' : 'See an example profile'}</Link>
             </div>
             <footer data-home-contact="true" className="mt-14 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-[#8F8778]">
                 <span>© {new Date().getFullYear()} nsso</span>

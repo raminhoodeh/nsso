@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 import { useRouter } from 'next/navigation'
 import { useUser } from '@/components/providers/UserProvider'
 import { validateProfileUsername } from '@/lib/profile-username'
@@ -135,8 +136,8 @@ export default function HomeMintCard() {
                 </div>
 
                 <div className="mx-auto w-full max-w-md self-end text-center [grid-area:head] lg:text-left">
-                    <p className="nsso-private-gold-text text-[11px] font-semibold tracking-[0.32em]">MINT YOUR CARD</p>
-                    <h2 id={`${id}-title`} className="nsso-mint-title mt-3 text-[2.4rem] leading-[1.05] text-[#F6F0E4] sm:text-5xl">Your name, in gold.</h2>
+                    <p className="nsso-private-gold-text text-[11px] font-semibold tracking-[0.32em]">{NSSO_SITE_THEME === 'gold' ? 'MINT YOUR CARD' : 'CLAIM YOUR NAME'}</p>
+                    <h2 id={`${id}-title`} className="nsso-mint-title mt-3 text-[2.4rem] leading-[1.05] text-[#F6F0E4] sm:text-5xl">{NSSO_SITE_THEME === 'gold' ? 'Your name, in gold.' : 'Your name, your address.'}</h2>
                     <p className="mt-4 text-base leading-relaxed text-[#B9B1A1]">Type it and watch your card appear. Tilt it in the light, then claim your nsso.me address before someone else does.</p>
                 </div>
                 <form onSubmit={makeItReal} className="mx-auto w-full max-w-md self-start text-center [grid-area:form] lg:text-left" aria-label="Mint your card">

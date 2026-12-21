@@ -1,10 +1,40 @@
 import Link from 'next/link'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 
 /* -------------------------------------------------------------------------- */
 /* Home hero: a private members' club, not a slogan wheel.                     */
 /* -------------------------------------------------------------------------- */
 
 const PERKS = ['Private dining', 'Hotel suites', 'Chauffeurs', 'Front row', 'Members’ events', 'Supercars', 'Late tables', 'Upgrades']
+
+/* The blue-white sky theme leads with the professional profile. */
+const PROFESSIONAL_SECTIONS = ['Homepage', 'Link in bio', 'Résumé', 'Experience', 'Qualifications', 'Projects', 'Shop', 'My nsso']
+
+const COPY = NSSO_SITE_THEME === 'gold'
+    ? {
+        badge: 'Founding membership · By invitation',
+        lead: 'One name.',
+        accent: 'Every door.',
+        body: 'Your profile, a personal AI concierge and members-only access, all behind one address: nsso.me/you.',
+        cta: 'Request access',
+        secondary: 'See a member',
+        cardTier: 'PRIVATE',
+        cardTitle: 'No. 001',
+        cardMeta: 'FOUNDING MEMBER',
+        marquee: PERKS,
+    }
+    : {
+        badge: 'New sovereign self online',
+        lead: 'All of you.',
+        accent: 'All in one place.',
+        body: 'Your professional homepage, link in bio, résumé and shop in one profile at nsso.me/you.',
+        cta: 'Create your profile',
+        secondary: 'See an example profile',
+        cardTier: 'PROFILE',
+        cardTitle: 'nsso.me/you',
+        cardMeta: 'HOMEPAGE · RÉSUMÉ · SHOP',
+        marquee: PROFESSIONAL_SECTIONS,
+    }
 
 export default function HomeHero({ signedIn }: { signedIn: boolean }) {
     return (
@@ -18,20 +48,20 @@ export default function HomeHero({ signedIn }: { signedIn: boolean }) {
             <div className="relative flex flex-col items-center lg:items-start">
                 <p className="nsso-hero-badge">
                     <span className="nsso-hero-dot" aria-hidden="true" />
-                    Founding membership · By invitation
+                    {COPY.badge}
                 </p>
                 <h1 id="home-hero-title" className="nsso-display nsso-hero-title mt-7">
-                    <span className="block">One name.</span>{' '}
-                    <span className="nsso-hero-gold block">Every door.</span>
+                    <span className="block">{COPY.lead}</span>{' '}
+                    <span className="nsso-hero-gold block">{COPY.accent}</span>
                 </h1>
                 <p className="mt-6 max-w-[30rem] text-[15.5px] leading-relaxed text-[#B9B1A1] sm:text-lg">
-                    Your profile, a personal AI concierge and members-only access, all behind one address: nsso.me/you.
+                    {COPY.body}
                 </p>
                 <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row lg:items-start">
                     <a href={signedIn ? '/dashboard' : '#mint-your-card'} data-home-hero-cta="true" className="nsso-mint-cta inline-flex w-full items-center justify-center sm:w-auto">
-                        {signedIn ? 'Open my nsso' : 'Request access'}
+                        {signedIn ? 'Open my nsso' : COPY.cta}
                     </a>
-                    <Link href="/ramin" className="nsso-ghost-cta inline-flex w-full items-center justify-center sm:w-auto">See a member</Link>
+                    <Link href="/ramin" className="nsso-ghost-cta inline-flex w-full items-center justify-center sm:w-auto">{COPY.secondary}</Link>
                 </div>
             </div>
 
@@ -41,13 +71,13 @@ export default function HomeHero({ signedIn }: { signedIn: boolean }) {
                 </div>
                 <div className="nsso-hero-card nsso-hero-card-front">
                     <div className="flex items-start justify-between">
-                        <span className="nsso-hero-card-mark">nsso <em>PRIVATE</em></span>
+                        <span className="nsso-hero-card-mark">nsso <em>{COPY.cardTier}</em></span>
                         <span className="nsso-hero-chip" />
                     </div>
                     <div>
-                        <p className="nsso-hero-card-no">No. 001</p>
+                        <p className="nsso-hero-card-no">{COPY.cardTitle}</p>
                         <div className="mt-2 flex items-end justify-between">
-                            <span className="nsso-hero-card-meta">FOUNDING MEMBER</span>
+                            <span className="nsso-hero-card-meta">{COPY.cardMeta}</span>
                             <span className="nsso-hero-card-meta">EST. 2026</span>
                         </div>
                     </div>
@@ -56,7 +86,7 @@ export default function HomeHero({ signedIn }: { signedIn: boolean }) {
 
             <div className="nsso-hero-marquee lg:col-span-2" aria-hidden="true">
                 <div className="nsso-hero-marquee-track">
-                    {[...PERKS, ...PERKS].map((perk, index) => <span key={`${perk}-${index}`}>{perk}</span>)}
+                    {[...COPY.marquee, ...COPY.marquee].map((perk, index) => <span key={`${perk}-${index}`}>{perk}</span>)}
                 </div>
             </div>
 
