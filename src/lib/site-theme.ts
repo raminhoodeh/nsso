@@ -17,3 +17,22 @@ export const GOLD_BACKGROUND_IMAGE_SOURCE = {
   fit: "cover",
   label: GOLD_BACKGROUND_LABEL,
 } as const satisfies TahoeGlassWebGLSource;
+
+/**
+ * Which sky the "sky" theme paints behind every page.
+ * "light" = the bright sky and clouds from the nsso trailer (Troy, Dec 21 2026).
+ * "classic" = the original Vanta clouds on profiles and the deck blue elsewhere.
+ */
+export const NSSO_SKY_SCENE: "light" | "classic" = "light";
+
+/** A still of the trailer's sky (text painted out), shown on every page. */
+export const LIGHT_SKY_BACKGROUND_ASSET = "/assets/backgrounds/nsso-light-sky.webp";
+export const LIGHT_SKY_BACKGROUND_COLOR = "#cddff5";
+export const LIGHT_SKY_BACKGROUND_LABEL = "nsso-light-sky";
+
+export const LIGHT_SKY_BACKGROUND_IMAGE_SOURCE = {
+  kind: "image",
+  src: LIGHT_SKY_BACKGROUND_ASSET,
+  fit: "cover",
+  label: LIGHT_SKY_BACKGROUND_LABEL,
+} as const satisfies TahoeGlassWebGLSource;

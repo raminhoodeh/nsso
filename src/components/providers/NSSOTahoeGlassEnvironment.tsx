@@ -25,7 +25,12 @@ import {
   GOLD_BACKGROUND_COLOR,
   GOLD_BACKGROUND_IMAGE_SOURCE,
   GOLD_BACKGROUND_LABEL,
+  LIGHT_SKY_BACKGROUND_ASSET,
+  LIGHT_SKY_BACKGROUND_COLOR,
+  LIGHT_SKY_BACKGROUND_IMAGE_SOURCE,
+  LIGHT_SKY_BACKGROUND_LABEL,
   NSSO_SITE_THEME,
+  NSSO_SKY_SCENE,
 } from "@/lib/site-theme";
 
 const GOLD_SCENE = (
@@ -35,6 +40,18 @@ const GOLD_SCENE = (
     style={{
       backgroundColor: GOLD_BACKGROUND_COLOR,
       backgroundImage: `url('${GOLD_BACKGROUND_ASSET}')`,
+    }}
+  />
+);
+
+// The bright trailer sky, anchored to its clouds along the bottom edge.
+const LIGHT_SKY_SCENE = (
+  <div
+    data-nsso-light-sky-background="true"
+    className="h-full w-full bg-cover bg-bottom bg-no-repeat"
+    style={{
+      backgroundColor: LIGHT_SKY_BACKGROUND_COLOR,
+      backgroundImage: `url('${LIGHT_SKY_BACKGROUND_ASSET}')`,
     }}
   />
 );
@@ -92,18 +109,25 @@ export default function NSSOTahoeGlassEnvironment({
   }
 
   const gold = NSSO_SITE_THEME === "gold";
+  const lightSky = !gold && NSSO_SKY_SCENE === "light";
   const scene = gold
     ? GOLD_SCENE
+    : lightSky
+    ? LIGHT_SKY_SCENE
     : usesDeckBackground
     ? DECK_SCENE
     : <VantaBackground onCanvasChange={exposeVantaCanvas} />;
   const webglSource = gold
     ? GOLD_BACKGROUND_IMAGE_SOURCE
+    : lightSky
+    ? LIGHT_SKY_BACKGROUND_IMAGE_SOURCE
     : usesDeckBackground
     ? DECK_BACKGROUND_IMAGE_SOURCE
     : vantaWebglSource;
   const sourceLabel = gold
     ? GOLD_BACKGROUND_LABEL
+    : lightSky
+    ? LIGHT_SKY_BACKGROUND_LABEL
     : usesDeckBackground
     ? DECK_BACKGROUND_LABEL
     : "vanta-clouds";
@@ -117,7 +141,7 @@ export default function NSSOTahoeGlassEnvironment({
       // Keep the same blue base during source startup, WebGL recovery and
       // profile-to-product navigation; transparent frames must not reveal black.
       sceneStyle={{
-        backgroundColor: gold ? GOLD_BACKGROUND_COLOR : usesDeckBackground ? DECK_BACKGROUND_COLOR : "#586E91",
+        backgroundColor: gold ? GOLD_BACKGROUND_COLOR : lightSky ? LIGHT_SKY_BACKGROUND_COLOR : usesDeckBackground ? DECK_BACKGROUND_COLOR : "#586E91",
       }}
       sourceLabel={sourceLabel}
       preferredBackend="auto"

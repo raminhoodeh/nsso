@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import test from 'node:test'
@@ -66,8 +66,8 @@ test('Dreamsea identity and diagnostic demos remain unchanged', () => {
     assert.equal(routes.routeOwnsTahoeScene('/dreamsea/privacy'), true)
 })
 
-// The sky/deck policy is the default; black and gold stays one switch away.
-function renderEnvironment(pathname, desktopChrome = false, theme = 'sky') {
+// The classic sky/deck policy stays behind NSSO_SKY_SCENE = 'classic'; black and gold is one switch away.
+function renderEnvironment(pathname, desktopChrome = false, theme = 'sky', skyScene = 'classic') {
     let vantaRenders = 0
     let providerProps
     const { default: Environment } = loadTypeScript('src/components/providers/NSSOTahoeGlassEnvironment.tsx', {
@@ -85,7 +85,7 @@ function renderEnvironment(pathname, desktopChrome = false, theme = 'sky') {
         '@/components/ui/DimmingOverlay': { __esModule: true, default: () => null },
         '@/lib/tahoe-glass/route-boundaries': routes,
         '@/lib/deck-background': deck,
-        '@/lib/site-theme': { ...siteTheme, NSSO_SITE_THEME: theme },
+        '@/lib/site-theme': { ...siteTheme, NSSO_SITE_THEME: theme, NSSO_SKY_SCENE: skyScene },
         '@/lib/tahoe-glass/chrome-policy': { useDesktopChromeGlassPolicy: (_resolve, eligible) => desktopChrome && eligible },
         '@/lib/tahoe-glass/nav-platform': loadTypeScript('src/lib/tahoe-glass/nav-platform.ts'),
     })
@@ -181,8 +181,26 @@ test('only desktop Chrome profile editors opt into available static-scene WebGL'
     }
 })
 
-test('the site ships the blue-white sky theme', () => {
+test('the site ships the blue-white sky theme with the light trailer sky', () => {
     assert.equal(siteTheme.NSSO_SITE_THEME, 'sky')
+    assert.equal(siteTheme.NSSO_SKY_SCENE, 'light')
+})
+
+test('the light sky gives every core page the trailer sky to see and refract', () => {
+    // Dec 21 2026 (Troy): the lighter sky with clouds from the nsso film, site-wide.
+    for (const pathname of ['/', '/sign-in', '/fixture-profile', '/preview', '/dashboard', '/admin', '/deity']) {
+        const { html, providerProps, vantaRenders } = renderEnvironment(pathname, false, 'sky', 'light')
+        assert.equal(vantaRenders, 0, pathname)
+        assert.match(html, /data-nsso-light-sky-background="true"/)
+        assert.doesNotMatch(html, /data-nsso-deck-background/)
+        assert.equal(providerProps.webglSource, siteTheme.LIGHT_SKY_BACKGROUND_IMAGE_SOURCE)
+        assert.equal(providerProps.sourceLabel, siteTheme.LIGHT_SKY_BACKGROUND_LABEL)
+        assert.equal(providerProps.sceneStyle.backgroundColor, siteTheme.LIGHT_SKY_BACKGROUND_COLOR)
+    }
+    for (const pathname of ['/film/razinflix', '/places/dubai']) {
+        assert.equal(renderEnvironment(pathname, false, 'sky', 'light').providerProps, undefined, pathname)
+    }
+    assert.ok(existsSync(path.join(root, 'public', siteTheme.LIGHT_SKY_BACKGROUND_ASSET)))
 })
 
 test('black and gold theme gives every core page the same dark scene to see and refract', () => {

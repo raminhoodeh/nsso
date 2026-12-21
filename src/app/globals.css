@@ -2758,3 +2758,22 @@ html[data-nsso-theme="sky"] :is(.nsso-eyebrow, .nsso-private-gold-text, .nsso-he
 html[data-nsso-theme="sky"] .nsso-hero-title {
   font-size: clamp(3rem, 12vw, 5.4rem);
 }
+/* The nsso film sits on the sky as a rounded card, with no black bars. */
+html[data-nsso-theme="sky"] [data-home-vision] [data-home-video-player] {
+  border-radius: 28px;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 70%), 0 30px 80px -30px rgb(30 58 110 / 40%);
+}
+html[data-nsso-theme="sky"] [data-home-vision] [data-home-video-player] > div.bg-black {
+  background: #d4e3f6;
+}
+html[data-nsso-theme="sky"] [data-home-vision] [data-home-video-player] > [role="group"] {
+  border-top-color: rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 72%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+/* Phones: size the portrait film by the screen height so it fills its card edge to edge. */
+html[data-nsso-theme="sky"] [data-home-vision] [data-home-video-player].max-w-md {
+  max-width: min(28rem, calc((100svh - 5rem) * 9 / 16));
+}
