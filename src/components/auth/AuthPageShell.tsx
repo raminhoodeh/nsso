@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 import Image from 'next/image'
 import Link from 'next/link'
 import LightGlassPanel from '@/components/ui/LightGlassPanel'
@@ -32,6 +33,7 @@ export default function AuthPageShell({ title, description, children }: AuthPage
                 </div>
 
                 <div className="text-center mb-8">
+                    {NSSO_SITE_THEME === 'gold' && <p className="nsso-eyebrow mb-3" aria-hidden="true">MEMBERS</p>}
                     <h1 className="text-2xl font-bold text-slate-950 mb-2">{title}</h1>
                     <p className="text-slate-950/80">{description}</p>
                 </div>

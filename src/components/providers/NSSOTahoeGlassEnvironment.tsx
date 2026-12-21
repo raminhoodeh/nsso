@@ -20,6 +20,24 @@ import {
   DECK_BACKGROUND_IMAGE_SOURCE,
   DECK_BACKGROUND_LABEL,
 } from "@/lib/deck-background";
+import {
+  GOLD_BACKGROUND_ASSET,
+  GOLD_BACKGROUND_COLOR,
+  GOLD_BACKGROUND_IMAGE_SOURCE,
+  GOLD_BACKGROUND_LABEL,
+  NSSO_SITE_THEME,
+} from "@/lib/site-theme";
+
+const GOLD_SCENE = (
+  <div
+    data-nsso-gold-background="true"
+    className="h-full w-full bg-cover bg-center bg-no-repeat"
+    style={{
+      backgroundColor: GOLD_BACKGROUND_COLOR,
+      backgroundImage: `url('${GOLD_BACKGROUND_ASSET}')`,
+    }}
+  />
+);
 
 const DECK_SCENE = (
   <div
@@ -73,13 +91,20 @@ export default function NSSOTahoeGlassEnvironment({
     return <>{children}</>;
   }
 
-  const scene = usesDeckBackground
+  const gold = NSSO_SITE_THEME === "gold";
+  const scene = gold
+    ? GOLD_SCENE
+    : usesDeckBackground
     ? DECK_SCENE
     : <VantaBackground onCanvasChange={exposeVantaCanvas} />;
-  const webglSource = usesDeckBackground
+  const webglSource = gold
+    ? GOLD_BACKGROUND_IMAGE_SOURCE
+    : usesDeckBackground
     ? DECK_BACKGROUND_IMAGE_SOURCE
     : vantaWebglSource;
-  const sourceLabel = usesDeckBackground
+  const sourceLabel = gold
+    ? GOLD_BACKGROUND_LABEL
+    : usesDeckBackground
     ? DECK_BACKGROUND_LABEL
     : "vanta-clouds";
 
@@ -92,7 +117,7 @@ export default function NSSOTahoeGlassEnvironment({
       // Keep the same blue base during source startup, WebGL recovery and
       // profile-to-product navigation; transparent frames must not reveal black.
       sceneStyle={{
-        backgroundColor: usesDeckBackground ? DECK_BACKGROUND_COLOR : "#586E91",
+        backgroundColor: gold ? GOLD_BACKGROUND_COLOR : usesDeckBackground ? DECK_BACKGROUND_COLOR : "#586E91",
       }}
       sourceLabel={sourceLabel}
       preferredBackend="auto"

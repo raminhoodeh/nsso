@@ -27,11 +27,18 @@ import {
     PROFILE_PAGE_TOP_CLEARANCE_CLASS,
 } from '@/components/profile/profileLayout'
 import MetaPixelConsent from '@/components/analytics/MetaPixelConsent'
+import PrivateMemberCard from '@/components/profile/PrivateMemberCard'
+import PrivateQuickLinks from '@/components/profile/PrivateQuickLinks'
+import { simpleName, sortPrivateLinks } from '@/lib/private-links'
+import { privateProfileSerif } from '@/components/profile/privateProfileFont'
+import { getPrivateMembership } from '@/lib/private-membership'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 import { cookies } from 'next/headers'
 import { META_PIXEL_CONSENT_COOKIE, parseMetaPixelConsent } from '@/lib/analytics/metaPixel'
 
 interface PageProps {
     params: Promise<{ username: string }>
+    searchParams?: Promise<Record<string, string | string[] | undefined>>
 }
 
 // Generate metadata for SEO
@@ -54,8 +61,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
 }
 
-export default async function PublicProfilePage({ params }: PageProps) {
+export default async function PublicProfilePage({ params, searchParams }: PageProps) {
     const { username } = await params
+    const privateMembership = getPrivateMembership(username, { look: (await searchParams)?.look })
+    const isMember = privateMembership !== null
+    // The gold look gives every profile the premium layout. Only members get
+    // the numbered card, the verified mark and the "By invitation" line.
+    const isPrivate = isMember || NSSO_SITE_THEME === 'gold'
+    const sectionLink = (href: string, label: string) => isPrivate
+        ? <a key={href} href={href} className="nsso-private-pill">{label}</a>
+        : <NativeGlassLens key={href} as="a" href={href} className={lightButtonClass}>{label}</NativeGlassLens>
     const isRaminProfile = username.toLowerCase() === 'ramin'
     const pixelId = isRaminProfile ? process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() : undefined
     const initialPixelConsent = isRaminProfile
@@ -67,6 +82,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
         notFound()
     }
     const { user, profile, links, contacts, experiences, qualifications, projects, products } = data
+    const privateLinks = isPrivate ? sortPrivateLinks(links, contacts, projects) : null
+    const privateName = (profile?.full_name || 'Anonymous').trim()
+    const privateNameSplit = privateName.lastIndexOf(' ')
+    const privateNameLead = privateNameSplit > 0 ? privateName.slice(0, privateNameSplit + 1) : ''
+    const privateNameLast = privateNameSplit > 0 ? privateName.slice(privateNameSplit + 1) : privateName
     const { viewer, connectionExists } = await loadPublicProfileViewer(user.id)
 
     // Check if viewer is the owner
@@ -108,7 +128,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
     return (
         <>
-            <main data-profile-page="public" className={`min-h-screen pb-40 text-slate-950 [text-shadow:none] ${PROFILE_PAGE_TOP_CLEARANCE_CLASS} ${viewer ? 'md:pt-8' : ''}`}>
+            <main data-profile-page="public" data-profile-theme={isPrivate ? 'private' : undefined} className={`${isPrivate ? privateProfileSerif.variable : ''} min-h-screen pb-40 text-slate-950 [text-shadow:none] ${PROFILE_PAGE_TOP_CLEARANCE_CLASS} ${viewer ? 'md:pt-8' : ''}`}>
             {/* Navigation */}
             <div className={viewer ? "md:hidden" : ""}>
                 <Header
@@ -122,12 +142,12 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
             {/* Profile Content */}
             <div className={`${PROFILE_PAGE_CONTAINER_CLASS} space-y-12 lg:space-y-20`}>
-                <nav id="profile-sections" aria-label="Profile sections" className="!mb-8 flex scroll-mt-32 flex-wrap justify-center gap-2 lg:!mb-10 lg:justify-start">
-                    <NativeGlassLens as="a" href="#profile-about" className={lightButtonClass}>About</NativeGlassLens>
-                    {experiences.length > 0 && <NativeGlassLens as="a" href="#profile-experience" className={lightButtonClass}>Experience</NativeGlassLens>}
-                    {qualifications.length > 0 && <NativeGlassLens as="a" href="#profile-qualifications" className={lightButtonClass}>Qualifications</NativeGlassLens>}
-                    {projects.length > 0 && <NativeGlassLens as="a" href="#profile-projects" className={lightButtonClass}>Projects</NativeGlassLens>}
-                    {products.length > 0 && <NativeGlassLens as="a" href="#profile-products" className={lightButtonClass}>Products & Services</NativeGlassLens>}
+                <nav id="profile-sections" aria-label="Profile sections" className={isPrivate ? 'nsso-private-sectionbar !mb-8 lg:!mb-10' : '!mb-8 flex scroll-mt-32 flex-wrap justify-center gap-2 lg:!mb-10 lg:justify-start'}>
+                    {sectionLink('#profile-about', 'About')}
+                    {experiences.length > 0 && sectionLink('#profile-experience', 'Experience')}
+                    {qualifications.length > 0 && sectionLink('#profile-qualifications', 'Qualifications')}
+                    {projects.length > 0 && sectionLink('#profile-projects', 'Projects')}
+                    {products.length > 0 && sectionLink('#profile-products', 'Products & Services')}
                 </nav>
 
                 {/* 1. Identity & Resume Section */}
@@ -135,25 +155,54 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
                     {/* Left Column - Primary Identity & Resume */}
                     <div className="space-y-6">
-                        {/* Profile Picture */}
-                        {profile?.profile_pic_url && (
-                            <ProfileQRCodeToggle
-                                profilePicUrl={profile.profile_pic_url}
-                                username={username}
-                                fullName={profile.full_name || 'Profile'}
-                            />
+                        {isPrivate && privateMembership ? (
+                            /* nsso Private hero: portrait and membership card side by side */
+                            <div className="nsso-private-hero flex flex-col items-center gap-8 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
+                                {profile?.profile_pic_url && (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={profile.profile_pic_url}
+                                        alt={profile.full_name || username}
+                                        className="nsso-private-portrait h-36 w-36 shrink-0 rounded-full object-cover sm:h-40 sm:w-40"
+                                    />
+                                )}
+                                <PrivateMemberCard
+                                    fullName={profile?.full_name || username}
+                                    membership={privateMembership}
+                                />
+                            </div>
+                        ) : (
+                            /* Profile Picture */
+                            profile?.profile_pic_url && (
+                                <ProfileQRCodeToggle
+                                    profilePicUrl={profile.profile_pic_url}
+                                    username={username}
+                                    fullName={profile.full_name || 'Profile'}
+                                />
+                            )
                         )}
 
                         {/* Name and Headline */}
                         <div className="text-center lg:text-left">
-                            <h1 className="text-4xl lg:text-5xl font-bold text-slate-950 mb-2">
-                                <span className="font-normal">I'm </span>{profile?.full_name || 'Anonymous'}
-                            </h1>
+                            {isPrivate ? (
+                                <h1 className="nsso-private-name mb-2 text-5xl text-slate-950 lg:text-6xl">
+                                    {privateNameLead}
+                                    <span className="whitespace-nowrap">
+                                        {privateNameLast}
+                                        {isMember && <svg aria-label="Verified nsso Private member" role="img" viewBox="0 0 24 24" className="nsso-private-verified ml-3 inline-block h-6 w-6 align-middle lg:h-7 lg:w-7"><circle cx="12" cy="12" r="11" /><path d="M7 12.5l3.2 3.2L17 8.8" /></svg>}
+                                    </span>
+                                </h1>
+                            ) : (
+                                <h1 className="text-4xl lg:text-5xl font-bold text-slate-950 mb-2">
+                                    <span className="font-normal">I'm </span>{profile?.full_name || 'Anonymous'}
+                                </h1>
+                            )}
                             {profile?.headline && (
                                 <p className="text-xl lg:text-2xl text-slate-950 mb-6">
                                     {profile.headline}
                                 </p>
                             )}
+                            {isPrivate && <span aria-hidden="true" className="nsso-private-rule mx-auto mb-7 block h-px w-28 lg:mx-0" />}
 
                             {/* Add to My nsso Button (Visible to everyone except self) */}
                             {user.id !== viewer?.id && (
@@ -163,13 +212,17 @@ export default async function PublicProfilePage({ params }: PageProps) {
                                         profileUserId={user.id}
                                         isLoggedIn={!!viewer}
                                         initialIsConnected={connectionExists}
+                                        className={isPrivate ? 'nsso-private-cta' : ''}
                                     />
                                 </div>
                             )}
                         </div>
 
+                        {/* nsso Private: icon row and short link list (mobile) */}
+                        {privateLinks && <PrivateQuickLinks icons={privateLinks.icons} plain={privateLinks.plain} className="!mt-8 lg:hidden" />}
+
                         {/* Mobile Contact Details (Below Headline) */}
-                        {contacts.length > 0 && (
+                        {!isPrivate && contacts.length > 0 && (
                             <div className="block lg:hidden !mt-10 space-y-2">
                                 <GlassCard className="p-4 border-white/70">
                                     <div className="space-y-3">
@@ -191,7 +244,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                         )}
 
                         {/* Mobile Links Section */}
-                        {links.length > 0 && (
+                        {!isPrivate && links.length > 0 && (
                             <div className="space-y-3 block lg:hidden !mt-10">
 
                                 {links.map((link) => (
@@ -207,7 +260,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                                                 <span className="text-slate-950 font-medium text-lg">
                                                     {link.link_name || 'Untitled Link'}
                                                 </span>
-                                                <span className="text-slate-950">→</span>
+                                                <span className="nsso-profile-arrow text-slate-950">→</span>
                                             </div>
                                         </GlassCard>
                                     </SafeExternalLink>
@@ -216,7 +269,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                         )}
 
                         <ProfileTimelineDisclosureGroup key={JSON.stringify([user.id, experiences.map(item => item.id), qualifications.map(item => item.id)])}>
-                        <div className="grid grid-cols-1 items-stretch md:grid-cols-2 gap-10 !mt-10">
+                        <div className={isPrivate ? 'nsso-private-carousel nsso-private-timeline !mt-10' : 'grid grid-cols-1 items-stretch md:grid-cols-2 gap-10 !mt-10'}>
                             {/* Experience Section */}
                             {experiences.length > 0 && (
                                 <GlassCard className="p-6 h-full">
@@ -264,9 +317,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
                     {/* Right Column - Navigation & Contacts */}
                     <div className="space-y-6 hidden lg:block">
+                        {privateLinks && <PrivateQuickLinks icons={privateLinks.icons} plain={privateLinks.plain} />}
+
                         {/* Contact Details */}
                         {
-                            contacts.length > 0 && (
+                            !isPrivate && contacts.length > 0 && (
                                 <div className="space-y-2">
 
                                     {contacts.map(renderContactItem)}
@@ -276,7 +331,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
                         {/* Link Buttons */}
                         {
-                            links.length > 0 && (
+                            !isPrivate && links.length > 0 && (
                                 <div className="space-y-3">
 
                                     {links.map((link) => (
@@ -292,7 +347,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                                                     <span className="text-slate-950 font-medium text-lg">
                                                         {link.link_name || 'Untitled Link'}
                                                     </span>
-                                                    <span className="text-slate-950">→</span>
+                                                    <span className="nsso-profile-arrow text-slate-950">→</span>
                                                 </div>
                                             </GlassCard>
                                         </SafeExternalLink>
@@ -307,10 +362,11 @@ export default async function PublicProfilePage({ params }: PageProps) {
                 {
                     projects.length > 0 && (
                         <section id="profile-projects" className={`${PROFILE_COLLECTION_SECTION_CLASS} scroll-mt-32`}>
-                            <h2 className="text-3xl font-bold text-slate-950 mb-8 lg:mb-10">Projects</h2>
-                            <div className={PROFILE_COLLECTION_GRID_CLASS}>
+                            <h2 className="nsso-profile-section-title text-3xl font-bold text-slate-950 mb-8 lg:mb-10">Projects</h2>
+                            {isPrivate && projects.length > 1 && <p className="nsso-private-swipe-hint">{projects.length} projects · swipe to browse</p>}
+                            <div className={isPrivate ? 'nsso-private-carousel' : PROFILE_COLLECTION_GRID_CLASS}>
                                 {projects.map((project) => {
-                                    const projectUrl = safeWebUrl(project.project_url)
+                                    const projectUrl = safeWebUrl(project.project_url) ?? (privateLinks ? privateLinks.projectLinks[simpleName(project.project_name)] ?? null : null)
                                     const Wrapper = projectUrl ? 'a' : 'div'
                                     const wrapperProps = projectUrl ? {
                                         href: projectUrl,
@@ -348,8 +404,9 @@ export default async function PublicProfilePage({ params }: PageProps) {
                 {
                     products.length > 0 && (
                         <section id="profile-products" className={`${PROFILE_COLLECTION_SECTION_CLASS} scroll-mt-32`}>
-                            <h2 className="text-3xl font-bold text-slate-950 mb-8 lg:mb-10">Products & Services</h2>
-                            <div className={PROFILE_COLLECTION_GRID_CLASS}>
+                            <h2 className="nsso-profile-section-title text-3xl font-bold text-slate-950 mb-8 lg:mb-10">Products & Services</h2>
+                            {isPrivate && products.length > 1 && <p className="nsso-private-swipe-hint">{products.length} offers · swipe to browse</p>}
+                            <div className={isPrivate ? 'nsso-private-carousel' : PROFILE_COLLECTION_GRID_CLASS}>
                                 {products.map(product => {
                                     const checkout = productCheckoutVisibility(product)
                                     const ProductWrapper = product.sales_page_active && product.sales_page_published !== false ? Link : 'div'
@@ -424,6 +481,12 @@ export default async function PublicProfilePage({ params }: PageProps) {
                 {/* Footer */}
                 {/* Footer - Only for non-logged-in users */}
                 {/* Footer - Always visible */}
+                {isMember && (
+                    <div className="flex flex-col items-center gap-2 pt-8 text-center">
+                        <span aria-hidden="true" className="nsso-private-rule block h-px w-24" />
+                        <p className="nsso-private-gold-text text-[11px] font-semibold tracking-[0.32em]">NSSO PRIVATE · BY INVITATION</p>
+                    </div>
+                )}
                 <div className="pt-12 flex justify-center pb-1">
                     <CreateProfileButton returnTo={`/${encodeURIComponent(username)}`} />
                 </div>

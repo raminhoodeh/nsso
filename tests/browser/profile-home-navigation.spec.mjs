@@ -112,7 +112,7 @@ test('preview logo, edit shortcut and editor home menu keep one visible navbar t
     await expect(edit).toBeVisible()
     await nav.getByRole('link', { name: 'nsso homepage', exact: true }).click()
     await expect(page).toHaveURL('https://nsso.test/?view=home')
-    await expect(page.getByRole('heading', { name: 'Future-Proof Yourself', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'One name. Every door.', exact: true })).toBeVisible()
     await expect(topbar(page)).toHaveCount(1)
     await expect(page.locator('[data-nsso-topbar]')).toHaveCount(1)
     expect(await page.evaluate(() => window.fixtureReplacements)).toEqual([])
@@ -209,7 +209,7 @@ test('explicit home survives a pending default-landing session read without a da
 test('direct intentional home keeps signed-in and guest navbar ownership separate', async ({ page }) => {
     for (const signedOut of [false, true]) {
         const state = await mount(page, { path: '/?view=home', signedOut })
-        await expect(page.getByRole('heading', { name: 'Future-Proof Yourself', exact: true })).toBeVisible()
+        await expect(page.getByRole('heading', { name: 'One name. Every door.', exact: true })).toBeVisible()
         await expect(page.locator('[data-nsso-topbar]')).toHaveCount(1)
         await expect(topbar(page)).toHaveCount(1)
         expect(await page.evaluate(() => window.fixtureAuthReads)).toBe(0)
