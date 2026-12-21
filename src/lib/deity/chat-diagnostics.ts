@@ -1,5 +1,5 @@
 export type ChatPhase = "request" | "allowance" | "context" | "query_embedding" | "profile_embedding"
-  | "retrieval" | "link_checks" | "count_tokens" | "completion_allowance" | "generation" | "stream";
+  | "retrieval" | "link_checks" | "link_read" | "count_tokens" | "completion_allowance" | "generation" | "stream";
 
 export function chatFailureDetails(error: unknown, phase: ChatPhase, requestId: string) {
   const value = error && typeof error === "object" ? error as { status?: unknown; name?: unknown } : {};
