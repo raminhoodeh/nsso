@@ -41,21 +41,20 @@ function marked(source, name) {
 }
 const home = load('src/app/page.tsx')
 
-test('opening words stay in one plain, white, in-flow typographic hero, outside the cards and claim form', () => {
-    const hero = marked(home, 'data-home-hero')
-    const classes = attributes(hero, home).get('className') || ''
-    assert.doesNotMatch(classes, /(?:^|\s)(?:[^\s:]+:)*(?:bg-|border(?:-|\s)|rounded-|shadow-|backdrop-|fixed\b|absolute\b)/)
-    const descendants = elements(hero)
-    assert.equal(descendants.filter(node => /(?:Glass|Panel|HomeProfileClaim|HomeProfileDemo)/.test(tag(node, home))).length, 0)
-    assert.ok(descendants.some(node => /(?:^|\s)text-white(?:\s|$)/.test(attributes(node, home).get('className') || '')) || /(?:^|\s)text-white(?:\s|$)/.test(classes), 'Opening typography must remain white on the scene.')
-    assert.equal(descendants.filter(node => tag(node, home) === 'h1').length, 1)
-    const copy = text(hero)
-    let cursor = -1
-    for (const word of ['Clarify', 'Organise', 'Future-Proof Yourself', 'Present', 'Discover']) {
-        const next = copy.indexOf(word)
-        assert.ok(next > cursor, `Missing or reordered opening word: ${word}`)
-        cursor = next
-    }
+test('the members-club hero has one headline, plain typography and no glass panels', () => {
+    // Dec 2026 (Troy): the Clarify / Organise / Future-Proof word wheel was replaced.
+    const hero = readFileSync(path.join(root, 'src/components/home/HomeHero.tsx'), 'utf8')
+    assert.match(hero, /data-home-hero="true"/)
+    assert.equal((hero.match(/<h1\b/g) || []).length, 1)
+    // Dec 21 2026 (Troy): back to blue-white, leading with the professional profile.
+    assert.match(hero, /lead: 'All of you\.'/)
+    assert.match(hero, /accent: 'All in one place\.'/)
+    assert.match(hero, /professional homepage, link in bio, résumé and shop/)
+    // The members' club copy stays with the black and gold switch.
+    assert.match(hero, /One name\./)
+    assert.doesNotMatch(hero, /Glass|Panel|HomeProfileClaim/)
+    assert.match(hero, /href=\{signedIn \? '\/dashboard' : '#mint-your-card'\}/)
+    assert.match(home.text, /<HomeHero signedIn=\{!!user\} \/>/)
 })
 
 test('the shared sign-in material is a pure visual wrapper with a uniform, contour-free light panel', () => {
@@ -71,51 +70,26 @@ test('the shared sign-in material is a pure visual wrapper with a uniform, conto
     assert.equal(tag(marked(auth, 'data-auth-card'), auth), 'LightGlassPanel')
 })
 
-test('one light intro contains the heading, inline demo, then both approved body paragraphs', () => {
-    const intro = marked(home, 'data-home-intro')
-    assert.equal(tag(intro, home), 'LightGlassPanel')
-    const children = elements(intro)
-    const tagline = children.find(node => /^h[1-6]$|^p$/.test(tag(node, home)) && text(node) === 'The most beautiful way to present yourself online')
-    const title = children.find(node => tag(node, home) === 'h2' && text(node) === 'All of you. All in one place.')
-    const demos = children.filter(node => tag(node, home) === 'HomeProfileDemo')
-    const story = marked(home, 'data-home-story')
-    assert.ok(tagline && title)
-    assert.equal(demos.length, 1)
-    assert.ok(title.pos < tagline.pos && tagline.pos < demos[0].pos && demos[0].pos < story.pos)
-    assert.ok(story.pos > intro.pos && story.end < intro.end, 'Body copy must stay inside the same intro panel.')
-    const paragraphs = elements(story).filter(node => tag(node, home) === 'p')
-    assert.equal(paragraphs.length, 2)
-    assert.match(text(paragraphs[0]), /nsso stands for "new sovereign self online"/)
-    assert.match(text(paragraphs[0]), /link-in-bio tool, professional Resumé, and personal shop/)
-    assert.match(text(paragraphs[0]), /turn your followers into customers/)
-    assert.match(text(paragraphs[1]), /nsso embodies a vision to revolutionize/)
-    assert.match(text(paragraphs[1]), /work, passions, and aspirations - in one holistic place/)
-    assert.doesNotMatch(attributes(story, home).get('className') || '', /\btext-white(?:\/|\b)/)
-    assert.equal(elements(home).filter(node => tag(node, home) === 'HomeProfileDemo').length, 1, 'Moving the preview must not duplicate its media playback.')
+test('the blue-white homepage brings back the nsso film without the long story card', () => {
+    // Dec 21 2026 (Troy): sky colours return; the story card, profile demo video
+    // and long text were taken out again the same day.
+    const sky = ['<HomeHero', '<HomeLayers', '<HomeFilm', '<HomeDeityDemo', '<HomeCircle', '{professional && <HomeConcierge', '<HomeMintCard', '<HomeFinale']
+    const positions = sky.map(marker => home.text.indexOf(marker))
+    positions.forEach((position, i) => assert.ok(position > 0, `${sky[i]} is on the homepage`))
+    for (let i = 1; i < positions.length; i++) assert.ok(positions[i - 1] < positions[i], `${sky[i - 1]} comes before ${sky[i]}`)
+    assert.match(home.text, /const professional = NSSO_SITE_THEME === 'sky'/)
+    const film = readFileSync(path.join(root, 'src/components/home/HomeProfessional.tsx'), 'utf8')
+    assert.match(film, /<HomeVisionPlayer \/>/)
+    assert.doesNotMatch(home.text + film, /HomeAbout|HomeProfileDemo|FeatureTeaser|new sovereign self online|most beautiful way to present/)
 })
 
-test('one claim form follows the intro under the concise story heading instead of living in the hero', () => {
-    const intro = marked(home, 'data-home-intro')
-    const heading = elements(home).find(node => tag(node, home) === 'h2' && text(node) === 'Your whole story in one profile')
-    const claims = elements(home).filter(node => tag(node, home) === 'HomeProfileClaim')
-    assert.ok(heading)
-    assert.equal(claims.length, 1)
-    assert.ok(intro.end < heading.pos && heading.end < claims[0].pos)
-    assert.doesNotMatch(home.text, /Your whole story starts with one profile|Choose your profile name ↑/)
-})
-
-test('supporting homepage cards share the light language and preserve a filled, dark-label end CTA', () => {
-    const panels = elements(home).filter(node => tag(node, home) === 'LightGlassPanel')
-    assert.ok(panels.length >= 3, 'Intro, Monetise and Example Profile must use the same shared panel.')
-    assert.equal(elements(home).filter(node => tag(node, home) === 'ProfileGlassCard').length, 0, 'The public identity-product profile renderer is not the homepage light-material contract.')
-    const cta = marked(home, 'data-home-create-profile')
-    assert.ok(cta)
-    assert.equal(tag(cta, home), 'TahoeGlassSurface')
-    assert.equal(text(cta), 'Create your nsso profile')
-    const props = attributes(cta, home)
-    assert.equal(props.get('as'), 'a')
-    assert.equal(props.get('variant'), 'button')
-    assert.equal(props.get('tone'), 'dark')
-    assert.equal(props.get('semanticTint'), 'light')
-    assert.ok(Number(props.get('semanticTintOpacity')) > 0, 'The final CTA must retain an explicit material fill.')
+test('the profile tabs sit in one row of five, including Concierge, and the page ends with a quiet footer', () => {
+    const showcase = readFileSync(path.join(root, 'src/components/home/HomeShowcase.tsx'), 'utf8')
+    const labels = [...showcase.matchAll(/\{ key: '(\w+)', label: '([^']+)'/g)].map(match => match[2])
+    assert.deepEqual(labels, ['Home', 'Links', 'Résumé', 'Shop', 'Concierge'])
+    assert.match(showcase, /nsso-layer-tabs/)
+    for (const item of ['Restaurants', 'Hotels', 'Cars', 'Events']) assert.match(showcase, new RegExp(`title: '${item}'`))
+    assert.match(showcase, /data-home-contact="true"/)
+    const mint = readFileSync(path.join(root, 'src/components/home/HomeMintCard.tsx'), 'utf8')
+    assert.match(mint, /id="mint-your-card"/)
 })

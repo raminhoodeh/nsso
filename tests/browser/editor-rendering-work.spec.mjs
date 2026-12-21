@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import sharp from 'sharp'
+import { skyThemePlugin } from './helpers/sky-theme-plugin.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 let bundle, css
@@ -41,7 +42,7 @@ test.beforeAll(async () => {
     css = compiler.build(candidates) + '\nbody{margin:0;font-family:Arial;color:white}button,input,textarea{font:inherit}h2{margin:0 0 12px}textarea{height:56px}'
     const result = await build({ absWorkingDir: root, bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic',
         define: { 'process.env.NODE_ENV': '"test"' },
-        plugins: [{ name: 'synthetic-editor-route', setup(builder) {
+        plugins: [skyThemePlugin, { name: 'synthetic-editor-route', setup(builder) {
             // Optional isolated comparison bundles the exact original provider
             // and environment without checking out or mutating tracked files.
             if (process.env.NSSO_EDITOR_BENCHMARK_REVISION) {

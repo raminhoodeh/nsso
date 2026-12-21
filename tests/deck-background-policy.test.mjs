@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import test from 'node:test'
@@ -32,6 +32,7 @@ function loadTypeScript(filename, dependencies = {}) {
 
 const routes = loadTypeScript('src/lib/tahoe-glass/route-boundaries.ts')
 const deck = loadTypeScript('src/lib/deck-background.ts')
+const siteTheme = loadTypeScript('src/lib/site-theme.ts')
 
 test('identity, public profiles and profile preview retain the animated source', () => {
     for (const pathname of [
@@ -65,7 +66,8 @@ test('Dreamsea identity and diagnostic demos remain unchanged', () => {
     assert.equal(routes.routeOwnsTahoeScene('/dreamsea/privacy'), true)
 })
 
-function renderEnvironment(pathname, desktopChrome = false) {
+// The classic sky/deck policy stays behind NSSO_SKY_SCENE = 'classic'; black and gold is one switch away.
+function renderEnvironment(pathname, desktopChrome = false, theme = 'sky', skyScene = 'classic') {
     let vantaRenders = 0
     let providerProps
     const { default: Environment } = loadTypeScript('src/components/providers/NSSOTahoeGlassEnvironment.tsx', {
@@ -83,6 +85,7 @@ function renderEnvironment(pathname, desktopChrome = false) {
         '@/components/ui/DimmingOverlay': { __esModule: true, default: () => null },
         '@/lib/tahoe-glass/route-boundaries': routes,
         '@/lib/deck-background': deck,
+        '@/lib/site-theme': { ...siteTheme, NSSO_SITE_THEME: theme, NSSO_SKY_SCENE: skyScene },
         '@/lib/tahoe-glass/chrome-policy': { useDesktopChromeGlassPolicy: (_resolve, eligible) => desktopChrome && eligible },
         '@/lib/tahoe-glass/nav-platform': loadTypeScript('src/lib/tahoe-glass/nav-platform.ts'),
     })
@@ -175,5 +178,41 @@ test('only desktop Chrome profile editors opt into available static-scene WebGL'
         const { providerProps } = renderEnvironment(pathname, true)
         assert.equal(providerProps.preferWebGLWhenAvailable, false, pathname)
         assert.equal(providerProps.preferredBackend, 'auto', pathname)
+    }
+})
+
+test('the site ships the blue-white sky theme with the light trailer sky', () => {
+    assert.equal(siteTheme.NSSO_SITE_THEME, 'sky')
+    assert.equal(siteTheme.NSSO_SKY_SCENE, 'light')
+})
+
+test('the light sky gives every core page the trailer sky to see and refract', () => {
+    // Dec 21 2026 (Troy): the lighter sky with clouds from the nsso film, site-wide.
+    for (const pathname of ['/', '/sign-in', '/fixture-profile', '/preview', '/dashboard', '/admin', '/deity']) {
+        const { html, providerProps, vantaRenders } = renderEnvironment(pathname, false, 'sky', 'light')
+        assert.equal(vantaRenders, 0, pathname)
+        assert.match(html, /data-nsso-light-sky-background="true"/)
+        assert.doesNotMatch(html, /data-nsso-deck-background/)
+        assert.equal(providerProps.webglSource, siteTheme.LIGHT_SKY_BACKGROUND_IMAGE_SOURCE)
+        assert.equal(providerProps.sourceLabel, siteTheme.LIGHT_SKY_BACKGROUND_LABEL)
+        assert.equal(providerProps.sceneStyle.backgroundColor, siteTheme.LIGHT_SKY_BACKGROUND_COLOR)
+    }
+    for (const pathname of ['/film/razinflix', '/places/dubai']) {
+        assert.equal(renderEnvironment(pathname, false, 'sky', 'light').providerProps, undefined, pathname)
+    }
+    assert.ok(existsSync(path.join(root, 'public', siteTheme.LIGHT_SKY_BACKGROUND_ASSET)))
+})
+
+test('black and gold theme gives every core page the same dark scene to see and refract', () => {
+    for (const pathname of ['/', '/sign-in', '/fixture-profile', '/preview', '/dashboard', '/admin', '/deity']) {
+        const { html, providerProps, vantaRenders } = renderEnvironment(pathname, false, 'gold')
+        assert.equal(vantaRenders, 0, pathname)
+        assert.match(html, /data-nsso-gold-background="true"/)
+        assert.equal(providerProps.webglSource, siteTheme.GOLD_BACKGROUND_IMAGE_SOURCE)
+        assert.equal(providerProps.sourceLabel, siteTheme.GOLD_BACKGROUND_LABEL)
+        assert.equal(providerProps.sceneStyle.backgroundColor, siteTheme.GOLD_BACKGROUND_COLOR)
+    }
+    for (const pathname of ['/film/razinflix', '/places/dubai']) {
+        assert.equal(renderEnvironment(pathname, false, 'gold').providerProps, undefined, pathname)
     }
 })

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { expectOpaqueLightPanel, minimumTextContrast } from './helpers/light-panel-assertions.mjs'
+import { skyThemePlugin } from './helpers/sky-theme-plugin.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const productId = '33333333-3333-4333-8333-333333333333'
@@ -165,7 +166,7 @@ test.beforeAll(async () => {
     const compiler = await compile(readFileSync(root + 'src/app/globals.css', 'utf8'), { base: root + 'src/app', onDependency() {} })
     css = compiler.build(candidates)
     const result = await build({ absWorkingDir: root, bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"test"' },
-        plugins: [{ name: 'product-presentation-fixture', setup(builder) {
+        plugins: [skyThemePlugin, { name: 'product-presentation-fixture', setup(builder) {
             builder.onResolve({ filter: /^(?:next\/(?:navigation|image|link)|@\/lib\/supabase\/(?:client|public)|@\/components\/providers\/UserProvider)$/ }, args => ({ path: args.path, namespace: 'fixture' }))
             builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ loader: 'tsx', resolveDir: root, contents:
                 path === 'next/navigation' ? `import{useSyncExternalStore}from'react';export const usePathname=()=>useSyncExternalStore(window.fixtureSubscribe,()=>new URL(window.fixturePath,'https://nsso.test').pathname),useParams=()=>({id:'${productId}'}),useRouter=()=>window.fixtureRouter,useSearchParams=()=>new URLSearchParams(window.fixturePreview?'preview=true':'');`

@@ -1,5 +1,7 @@
 'use client'
 
+import MemberGreeting from '@/components/dashboard/MemberGreeting'
+import { NSSO_SITE_THEME } from '@/lib/site-theme'
 import { NativeGlassLens } from '@/components/ui/tahoe-glass/NativeGlassLens'
 
 export const dynamic = 'force-dynamic'
@@ -387,6 +389,10 @@ function DashboardForAccount({ allowClaim }: { allowClaim: boolean }) {
                                 aria-label="Ask Deity what is missing from my profile"
                             />
                     </TahoeGlassSurface>
+                )}
+
+                {currentView === 'profile' && NSSO_SITE_THEME === 'gold' && (
+                    <MemberGreeting name={fullName || user?.full_name} username={user?.username} completeness={profileCompleteness} />
                 )}
 
                 {/* Your Profile Tab Content */}
